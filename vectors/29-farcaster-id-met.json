@@ -1,0 +1,79 @@
+{
+  "vector": "29-farcaster-id-met",
+  "description": "A farcaster_id condition the wallet meets, as the API returned it: an identity attachment, read from the Farcaster IdRegistry on Optimism.",
+  "note": "Issued 2026-11-30 under an insumer-attest-v2 key, saved verbatim. The wallet is 0xadd746be46ff36f10c81d6e3ba282537f4c68077, an address with a registered Farcaster ID at the anchored block. The raw format names no wallet inside the signed bytes, so the address is stated here for anyone repeating the read and is not something the signature covers; in the JWT format the wallet is the sub claim, as vector 28 shows. Re-derived from chain state at the anchored block before publication: idOf on the IdRegistry at 0x00000000Fc6c5F01Fc30151999387Bb99A9f489b at Optimism block 0x98cbf69.",
+  "options": {
+    "jwksUrl": "https://insumermodel.com/.well-known/jwks.json"
+  },
+  "recompute": [
+    {
+      "canonicalEvaluatedCondition": "{\"chainId\":10,\"operator\":\"registered\",\"type\":\"farcaster_id\"}",
+      "conditionHash": "0x3e74ec38a54ae309a30fed06574f55d7ba4b32772f7a01c647cd05de89fcea74",
+      "reproduces": true,
+      "anchor": {
+        "blockNumber": "0x98cbf69",
+        "blockTimestamp": "2026-11-30T11:05:47.000Z"
+      }
+    }
+  ],
+  "response": {
+    "ok": true,
+    "data": {
+      "attestation": {
+        "id": "ATST-304996F82F4C7331",
+        "pass": true,
+        "results": [
+          {
+            "condition": 0,
+            "label": "Farcaster ID",
+            "type": "farcaster_id",
+            "chainId": 10,
+            "met": true,
+            "evaluatedCondition": {
+              "type": "farcaster_id",
+              "chainId": 10,
+              "operator": "registered"
+            },
+            "conditionHash": "0x3e74ec38a54ae309a30fed06574f55d7ba4b32772f7a01c647cd05de89fcea74",
+            "blockNumber": "0x98cbf69",
+            "blockTimestamp": "2026-11-30T11:05:47.000Z"
+          }
+        ],
+        "passCount": 1,
+        "failCount": 0,
+        "attestedAt": "2026-11-30T11:05:48.233Z",
+        "expiresAt": "2026-11-30T11:35:48.233Z"
+      },
+      "sig": "2SaBcYURi+oD3lzuJuHUh1unYJIY1Zafy8XkK6plf6MDmK07NDtKdZXOVnGAgAH0m//yN5F8foV/jQzGSbO6tQ==",
+      "kid": "insumer-attest-v2",
+      "pqSig": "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",
+      "pqKid": "insumer-attest-pq1"
+    },
+    "meta": {
+      "version": "1.0",
+      "timestamp": "2026-11-30T11:05:48.387Z",
+      "creditsRemaining": 999,
+      "creditsCharged": 1
+    }
+  },
+  "expected": {
+    "checks": {
+      "signature": true,
+      "conditionHashes": true,
+      "freshness": true,
+      "expiry": false,
+      "pq": true
+    },
+    "pq": {
+      "status": "verified"
+    },
+    "attestation": {
+      "pass": true,
+      "results": [
+        {
+          "met": true
+        }
+      ]
+    }
+  }
+}

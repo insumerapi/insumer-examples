@@ -1,12 +1,19 @@
 # InsumerAPI attestation test vectors
 
-Twenty-seven vectors: twenty-five attestations and two trust profiles, each paired with the result
+Thirty vectors: twenty-eight attestations and two trust profiles, each paired with the result
 a correct verifier must produce.
 
-Twelve are issuer responses saved exactly as the API returned them: 01 to 07, 12, 13, 17, 18 and 26.
-The other fifteen are derived from those. Fourteen of the fifteen carry a deliberate edit to the
-signed bytes or to the labelling around them (08, 09, 10, 11, 14, 15, 19, 20, 21, 22, 23, 24, 25
-and 27), and the fifteenth, 16, is byte-identical to vector 01 and differs only in the verifier options it is
+Eleven are whole API responses as of the day each was issued: 01 to 07, 18, 26, 28 and 29. 01 to 07 date from
+2026-08-28, before post-quantum signing, and carry no `pqSig` or `pqKid`. What the signatures cover can be checked
+here; that no unsigned member is missing is the issuer's statement. Three more, 12, 13 and 17, carry
+issuer-signed bytes unaltered but are not whole responses: 12 and 13 lack `meta.creditsRemaining`,
+which is unsigned, and 17 lacks that and holds only the `jwt` and `pqJwt` of its response. Earlier
+revisions of this README described those three as saved exactly as returned; that was wrong, and
+their signed bytes and verdicts are unchanged.
+
+The other sixteen are derived from those fourteen. Fifteen of the sixteen carry a deliberate edit to the
+signed bytes or to the labelling around them (08, 09, 10, 11, 14, 15, 19, 20, 21, 22, 23, 24, 25,
+27 and 30), and the sixteenth, 16, carries vector 01's response unchanged and differs only in the verifier options it is
 presented under. The derived cases are the point of the set: a corpus where everything passes
 demonstrates very little, and the question a verifier has to answer correctly is which artifacts
 it refuses.
@@ -26,7 +33,7 @@ directory depends on.
 ## What a passing run establishes, and under which versions
 
 `run.mjs` verifies with `insumer-verify`, the reference verifier published by the same issuer that
-produced these artifacts. A 27/27 result is therefore the issuer's verifier agreeing with the
+produced these artifacts. A 30/30 result is therefore the issuer's verifier agreeing with the
 issuer's own stated expectations. It is not an independent confirmation, and it is not offered as
 one. What the set gives a third party is everything needed to disagree: the bytes, the options, the
 expected verdicts and the reasoning behind each are all published here, so an independent verifier
@@ -40,14 +47,14 @@ under are pinned in `package.json` in this directory, with a lockfile:
 | `insumer-verify` | 1.9.2 |
 | `@noble/post-quantum` | 0.7.1 |
 
-The Python package of the same name ([PyPI](https://pypi.org/project/insumer-verify/), 1.11.0, built in the same repository under `python/`) produces the same 27 verdicts from this file; its test suite runs them offline against a saved copy of the JWKS, with `dilithium-py` in the role `@noble/post-quantum` plays here. Install it with `pip install "insumer-verify[pq]"`: a plain `pip install insumer-verify` leaves `dilithium-py` out, and the same ten vectors listed below then stop matching, without an error. Two implementations in two languages agreeing on every vector is still the issuer agreeing with itself; the invitation to disagree stands.
+The Python package of the same name ([PyPI](https://pypi.org/project/insumer-verify/), 1.11.2, built in the same repository under `python/`) produced the same 30 verdicts from these files on 2026-11-30; its test suite runs vectors 01 to 27 offline against a saved copy of the JWKS, with `dilithium-py` in the role `@noble/post-quantum` plays here. Install it with `pip install "insumer-verify[pq]"`: a plain `pip install insumer-verify` leaves `dilithium-py` out, and the same thirteen vectors listed below then stop matching, without an error. Two implementations in two languages agreeing on every vector is still the issuer agreeing with itself; the invitation to disagree stands.
 
 `@noble/post-quantum` is what lets the verifier check the ML-DSA-65 signature. Without it every
-post-quantum signature is reported as `unverifiable`, and ten vectors stop matching their expectations: 12, 13,
-17, 18, 26 and 27, whose post-quantum signatures should verify, and 14, 21, 24 and 25, whose post-quantum signatures should be
+post-quantum signature is reported as `unverifiable`, and thirteen vectors stop matching their expectations: 12, 13,
+17, 18 and 26 to 29, whose post-quantum signatures should verify, and 14, 21, 24, 25 and 30, whose post-quantum signatures should be
 refuted. The
 other post-quantum cases are unaffected because they already expect something other than a verified or
-refuted post-quantum signature. A run missing the library reports 17/27 rather than failing loudly, which is why
+refuted post-quantum signature. A run missing the library reports 17/30 rather than failing loudly, which is why
 it is a pinned dependency here rather than an optional extra.
 
 Earlier verifiers disagree with the stated expectations, which is the reason the versions are
@@ -70,13 +77,14 @@ The pin is the version the published verdicts were produced under, so this table
 rather than a recommendation. It moved from 1.8.7 to 1.9.2 on 2026-09-27, when the expected blocks
 of vectors 11 and 19 were restated to the independent verdicts described above; before that it had
 moved from 1.8.4 to 1.8.7 on 2026-09-20, when vectors 24 to 27 were added (24 and 25 need 1.8.6,
-26 and 27 need 1.8.7). Vectors 01 to 10, 12 to 18 and 20 to 23 produce the same verdicts under
+26 and 27 need 1.8.7). Vectors 28 to 30 were added on 2026-11-30 under the same 1.9.2 pin; 28 and 30
+need 1.8.7 for their `jwt` verdict. Vectors 01 to 10, 12 to 18 and 20 to 23 produce the same verdicts under
 every release from 1.8.4 to 1.9.2. 1.8.5 adds a 128-level bound on canonicalization depth
 (`MAX_CANONICAL_DEPTH`); no vector here nests past 9, so none of them meets it.
 
 ## The key material these verdicts were produced against
 
-Sixteen vectors, 11 to 22 plus 24 to 27, carry a `jwksUrl` and resolve their keys over the network when they run.
+Nineteen vectors, 11 to 22 plus 24 to 30, carry a `jwksUrl` and resolve their keys over the network when they run.
 The other eleven verify against the public key built into `insumer-verify` and fetch nothing.
 
 The signed bytes here are frozen; the key set they resolve against is not. `jwks-2026-09-18.json`
@@ -104,10 +112,10 @@ at it to reproduce the published verdicts without depending on the live endpoint
 
 | Field | Meaning |
 |---|---|
-| `response` | The artifact as the verifier receives it. On the twelve issuer responses it is the API response verbatim, nothing reformatted, reordered or trimmed. On the fourteen edited derivations it is that response carrying the single deliberate edit its row names. On 16 it is vector 01's response unchanged, since that vector varies the options rather than the bytes. |
+| `response` | The artifact as the verifier receives it. On the eleven whole responses it is the API response as of the day it was issued. On 12, 13 and 17 the signed bytes are as issued and unsigned members are missing (see the top of this file). On the fifteen edited derivations it is one of those with the single deliberate edit its row names. On 16 it is vector 01's response unchanged, since that vector varies the options rather than the bytes. |
 | `recompute` | For each result: the canonical `evaluatedCondition` byte string, the claimed `conditionHash`, whether the hash reproduces from those bytes, and the chain anchor. |
 | `options` | The verifier options this vector is evaluated under. Pinned per vector, because a verdict is a function of the input and the options together. |
-| `expected` | The five verdicts a correct verifier must produce (signature, condition hashes, freshness, expiry, post-quantum signature), the post-quantum signature's status (`verified`, `refuted`, `absent`, `unverifiable`), and where relevant the `pass` and per-result `met` values. A trust-profile vector has four verdicts (there are no condition hashes to check on the trust path) and an `expected.trust` block naming the summary counts and the checks that carry the not-evaluated marker. |
+| `expected` | The five verdicts a correct verifier must produce (signature, condition hashes, freshness, expiry, post-quantum signature) and a sixth, `jwt`, when the response carries tokens beside the attestation; the post-quantum signature's status (`verified`, `refuted`, `absent`, `unverifiable`), and where relevant the `pass` and per-result `met` values. A trust-profile vector has four verdicts (the pinned `insumer-verify` 1.9.2 reports no condition-hash verdict on the trust path; 1.10.0 and later do) and an `expected.trust` block naming the summary counts and the checks that carry the not-evaluated marker. |
 
 ## The vectors
 
@@ -140,25 +148,29 @@ at it to reproduce the published verdicts without depending on the live endpoint
 | 25 | 17 with `results[0].met` inverted inside `jwt`, the `pqJwt` beside it untouched | signature fails, hash still passes, post-quantum signature `refuted` |
 | 26 | A whole `format: "jwt"` response as issued: the attestation with its ES256 and post-quantum signatures, and the `jwt` and `pqJwt` beside it | all checks pass, post-quantum signature `verified`, `checks.jwt` passes |
 | 27 | 26 with the `sub` claim inside `data.jwt` changed, everything else untouched | the attestation and its post-quantum signature still verify, `checks.jwt` fails, artifact fails |
+| 28 | Balance, NFT holding and Farcaster ID in one whole `format: "jwt"` response, two met and one not | all checks pass, post-quantum signature `verified`, `checks.jwt` passes, `pass: false` |
+| 29 | A Farcaster ID condition, met | all checks pass, post-quantum signature `verified`, `met: true` |
+| 30 | 28 with the NFT result inverted inside `data.attestation`, everything else untouched | signature fails, hashes still pass, post-quantum signature `refuted`, `checks.jwt` fails |
 
 ## Which of them a verifier must refuse
 
 Every vector here expects `expiry: false`, because every published vector is past its freshness
 window, so that verdict does not separate them; the section below explains why it is expected. The
-fourteen a correct verifier must refuse are the ones carrying at least one expected `false` in
+fifteen a correct verifier must refuse are the ones carrying at least one expected `false` in
 `checks` other than `expiry`:
 
 ```
-08  09  10  11  14  15  16  19  20  21  23  24  25  27
+08  09  10  11  14  15  16  19  20  21  23  24  25  27  30
 ```
 
-Within those fourteen, 14, 15 and 16 fail only at `checks.pq`, 27 fails only at `checks.jwt`, and
-11, 19, 21, 24 and 25 fail at both the classical and the post-quantum layer. Vector 22 is not among them: outside `expiry` it carries no
+Within those fifteen, 14, 15 and 16 fail only at `checks.pq`, 27 fails only at `checks.jwt`, 21, 24
+and 25 fail at both the classical and the post-quantum layer, 30 fails at both of those and at
+`checks.jwt`, and 08, 09, 10, 11, 19, 20 and 23 fail at the classical layer alone. Vector 22 is not among them: outside `expiry` it carries no
 expected `false`, and its post-quantum signature reports `unverifiable`, which is reported without refusing the
 artifact.
 
 The predicate excludes `attestation.pass` deliberately. A signed `false` there is a verdict about
-the wallet, not a verification failure. Vectors 02 and 05 expect `pass: false` and are fully valid
+the wallet, not a verification failure. Vectors 02, 05 and 28 expect `pass: false` and are fully valid
 artifacts, correctly signed and correctly reporting that a condition was not met.
 
 Three of the derived cases are chosen to be hard to pass by accident:
@@ -202,6 +214,13 @@ and its post-quantum signature still verify, since neither was touched, and the 
 `checks.jwt`. The tokens are also bound to the attestation beside them (`jti`, `pass`, `results` and
 `exp` must equal its `id`, `pass`, `results` and `expiresAt`), so a genuine token pair lifted from
 another attestation is refused as well.
+
+Vectors 28 to 30 cover condition kinds other than a token balance. Before them every attestation
+here was a `token_balance`. **28** answers three conditions in one attestation, on two chains: a
+`token_balance`, an `nft_ownership` and a `farcaster_id`. **29** is a `farcaster_id` that is met, for an
+address that holds one. **30** is 28 with the NFT result inverted inside `data.attestation`: the condition
+hashes still reproduce, because they cover the evaluated conditions and not the verdicts, and the
+signature, the post-quantum signature and the binding to the tokens all fail.
 
 Vectors 19 to 23 are about what a `kid` is allowed to do. A `kid` selects a key, a signing
 scheme, and an artifact type, and a verifier has to honour all three:
@@ -270,23 +289,28 @@ evaluated, that the result is bound to a named point in chain history, and that 
 part of it is detectable offline against a public key.
 
 They do not re-run the chain read. That is the verifying party's own work, and it should be:
-every EVM vector carries the anchored block and the evaluated predicate, which are the two
-inputs needed to repeat the underlying state read against any node and compare. That read goes
+every EVM vector carries the anchored block and the evaluated predicate, which, with
+the wallet, are the inputs needed to repeat the underlying state read against any node and compare. The wallet is
+the `sub` claim of a JWT that verifies, and otherwise the address given under Wallets below (the `sub` in the `jwt`
+of 24 and 27 is the edited value; the read there was for vitalik.eth). A `farcaster_id`
+predicate names no contract: the read is `idOf(address)` on the Farcaster IdRegistry on Optimism,
+`0x00000000Fc6c5F01Fc30151999387Bb99A9f489b`. That read goes
 against public chain state rather than against anything the issuer holds, which is what makes
 these signals recomputable rather than merely signed. This applies to the EVM vectors, whose
 anchor names the state that was read. Vector 07 is a different kind: its Bitcoin anchor is a
 tip marker (see "Anchors differ by chain" below).
 
-Every verdict in this set was re-derived from chain state before publication. The EVM verdicts
+The issuer states that the attestation verdicts in this set were re-derived from chain state before
+publication; the notes of 28 and 29 name the calls. The EVM verdicts
 were read at the anchored block rather than at the chain tip. For vector 07 the anchor's block
 hash was also checked against the block at that height. That re-derivation is an issuer statement about how
 these were produced rather than something this corpus lets you check; what the corpus does let
-you check is the signature, the condition hash and the anchor, and it carries the two inputs
-needed to repeat the state read yourself.
+you check is the signature, the condition hash and the anchor, and together with the wallet and
+the registry named above it carries the inputs needed to repeat the state read yourself.
 
 Two things follow that a checker should expect. Balances at these addresses change after the
 anchor, so a reading taken today will not match the anchored block. And repeating the reads
-behind the EVM vectors now needs archive access, because those blocks have passed out of the
+behind the EVM vectors needs archive access, because those blocks have passed out of the
 state-retention window an ordinary EVM endpoint serves. Vector 07 has no read at an anchored
 block to repeat: its anchor marks the Bitcoin tip seen when the balance was read, and Bitcoin
 history stays available from any full node. Neither affects a vector: verifying one is a
@@ -294,7 +318,7 @@ signature check, a hash recomputation and a timestamp comparison, none of which 
 
 ## Anchors differ by chain
 
-Vectors 01 to 06 anchor on `blockNumber` with `blockTimestamp`. Vector 07 anchors on
+Every attestation vector except 07 anchors on `blockNumber` with `blockTimestamp`. Vector 07 anchors on
 `blockHeight` with `blockHash`, and its `chainId` is the string `"bitcoin"` rather than a
 number. A verifier that assumes `blockNumber` finds no anchor on vector 07. The other
 families carry their own fields: `slot` on Solana, `ledgerIndex` with `ledgerHash` on XRPL
@@ -323,7 +347,7 @@ rollout still sign v1 and remain verifiable unchanged; that is a live path rathe
 historical one. A verifier that implements only v2 passes every other vector here and fails
 vector 13, which the specification requires it to select by `kid`.
 
-Thirteen vectors carry a post-quantum signature: 12, 13, 14, 15, 17, 18, 19, 21, 22 and 24 to 27. The rest
+Sixteen vectors carry a post-quantum signature: 12, 13, 14, 15, 17, 18, 19, 21, 22 and 24 to 30. The rest
 exercise the post-quantum rules without carrying one, reporting `absent`. Its verdict is reported separately from the classical checks (spec
 Section 12, Check 6): `refuted` always fails the artifact; `absent` and
 `unverifiable` fail only under the verifier's own `pqRequiredFrom` cutoff, judged by the
@@ -331,9 +355,10 @@ verifier's clock, never by a timestamp inside the artifact.
 
 ## Wallets
 
-Ethereum and Base vectors use `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` (vitalik.eth), the
-address used throughout the InsumerAPI examples. The Bitcoin vector uses the genesis address
-`1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`. Both are public, permanent and hold real balances, so
+The Ethereum, Base and Optimism vectors use `0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045` (vitalik.eth), the
+address used throughout the InsumerAPI examples, except 29, which uses
+`0xadd746be46ff36f10c81d6e3ba282537f4c68077`, an address with a registered Farcaster ID at the anchored block. The Bitcoin vector uses the genesis address
+`1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa`. The first and the third held real balances when read, and all three addresses are public, so
 the vectors disclose nothing that was not already public. The trust vectors profile
 `0xAd982CB19aCCa2923Df8F687C0614a7700255a23`, a public Ethereum address; a trust profile
 carries booleans and counts, never balances.

@@ -1,0 +1,140 @@
+{
+  "vector": "28-three-kinds-whole-response",
+  "description": "Balance, NFT holding and Farcaster ID in one attestation: a format: \"jwt\" response as the API returned it. Two conditions met and one not.",
+  "note": "Issued 2026-11-30 under an insumer-attest-v2 key, saved verbatim, for vitalik.eth. The three results are a token_balance (USDC on Ethereum, met), an nft_ownership (the ENS .eth registrar's NFT contract on Ethereum, met) and a farcaster_id (the Farcaster IdRegistry on Optimism, not met), each with its own evaluatedCondition, conditionHash and block anchor, on two chains. Top-level pass is the AND across results, so it is false; a signed false is a verdict, not a verification failure. The address holds no Farcaster ID at the anchored block; vector 29 is an address that does. Re-derived from chain state at the anchored blocks before publication: USDC balanceOf and ENS balanceOf at Ethereum block 0x194c7be, and idOf on the IdRegistry at 0x00000000Fc6c5F01Fc30151999387Bb99A9f489b at Optimism block 0x98cbf62. The reads agree with the signed verdicts; the values are left out here, as a standard-mode response leaves them out. checks.jwt covers the tokens beside the attestation, as on vector 26.",
+  "options": {
+    "jwksUrl": "https://insumermodel.com/.well-known/jwks.json"
+  },
+  "recompute": [
+    {
+      "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",
+      "conditionHash": "0x7461826638a23862059da9474fa12054829f694020701491d660395b87df6132",
+      "reproduces": true,
+      "anchor": {
+        "blockNumber": "0x194c7be",
+        "blockTimestamp": "2026-11-30T11:05:23.000Z"
+      }
+    },
+    {
+      "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85\",\"operator\":\"gt\",\"threshold\":0,\"type\":\"nft_ownership\"}",
+      "conditionHash": "0xb06c56e9e34f7947c39d92df703f5d87260c9cb3e9cc5ef6b53b0fc0bdfefe04",
+      "reproduces": true,
+      "anchor": {
+        "blockNumber": "0x194c7be",
+        "blockTimestamp": "2026-11-30T11:05:23.000Z"
+      }
+    },
+    {
+      "canonicalEvaluatedCondition": "{\"chainId\":10,\"operator\":\"registered\",\"type\":\"farcaster_id\"}",
+      "conditionHash": "0x3e74ec38a54ae309a30fed06574f55d7ba4b32772f7a01c647cd05de89fcea74",
+      "reproduces": true,
+      "anchor": {
+        "blockNumber": "0x98cbf62",
+        "blockTimestamp": "2026-11-30T11:05:33.000Z"
+      }
+    }
+  ],
+  "response": {
+    "ok": true,
+    "data": {
+      "attestation": {
+        "id": "ATST-FB96B641A50298BA",
+        "pass": false,
+        "results": [
+          {
+            "condition": 0,
+            "label": "",
+            "type": "token_balance",
+            "chainId": 1,
+            "met": true,
+            "evaluatedCondition": {
+              "type": "token_balance",
+              "chainId": 1,
+              "contractAddress": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+              "operator": "gte",
+              "threshold": "1"
+            },
+            "conditionHash": "0x7461826638a23862059da9474fa12054829f694020701491d660395b87df6132",
+            "blockNumber": "0x194c7be",
+            "blockTimestamp": "2026-11-30T11:05:23.000Z"
+          },
+          {
+            "condition": 1,
+            "label": "",
+            "type": "nft_ownership",
+            "chainId": 1,
+            "met": true,
+            "evaluatedCondition": {
+              "type": "nft_ownership",
+              "chainId": 1,
+              "contractAddress": "0x57f1887a8BF19b14fC0dF6Fd9B2acc9Af147eA85",
+              "operator": "gt",
+              "threshold": 0
+            },
+            "conditionHash": "0xb06c56e9e34f7947c39d92df703f5d87260c9cb3e9cc5ef6b53b0fc0bdfefe04",
+            "blockNumber": "0x194c7be",
+            "blockTimestamp": "2026-11-30T11:05:23.000Z"
+          },
+          {
+            "condition": 2,
+            "label": "Farcaster ID",
+            "type": "farcaster_id",
+            "chainId": 10,
+            "met": false,
+            "evaluatedCondition": {
+              "type": "farcaster_id",
+              "chainId": 10,
+              "operator": "registered"
+            },
+            "conditionHash": "0x3e74ec38a54ae309a30fed06574f55d7ba4b32772f7a01c647cd05de89fcea74",
+            "blockNumber": "0x98cbf62",
+            "blockTimestamp": "2026-11-30T11:05:33.000Z"
+          }
+        ],
+        "passCount": 2,
+        "failCount": 1,
+        "attestedAt": "2026-11-30T11:05:33.493Z",
+        "expiresAt": "2026-11-30T11:35:33.493Z"
+      },
+      "sig": "c/iABwtRDLdCDxDytPvcOcRzZXlfRTiqy6TQrj3/uvRClbx4kbs8EyYDqn1Lm4wzOD4iahf/GY2lSLSmZX3Jmw==",
+      "kid": "insumer-attest-v2",
+      "jwt": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Imluc3VtZXItYXR0ZXN0LXYyIn0.eyJwYXNzIjpmYWxzZSwiY29uZGl0aW9uSGFzaCI6WyIweDc0NjE4MjY2MzhhMjM4NjIwNTlkYTk0NzRmYTEyMDU0ODI5ZjY5NDAyMDcwMTQ5MWQ2NjAzOTViODdkZjYxMzIiLCIweGIwNmM1NmU5ZTM0Zjc5NDdjMzlkOTJkZjcwM2Y1ZDg3MjYwYzljYjNlOWNjNWVmNmI1M2IwZmMwYmRmZWZlMDQiLCIweDNlNzRlYzM4YTU0YWUzMDlhMzBmZWQwNjU3NGY1NWQ3YmE0YjMyNzcyZjdhMDFjNjQ3Y2QwNWRlODlmY2VhNzQiXSwiYmxvY2tOdW1iZXIiOiIweDE5NGM3YmUiLCJibG9ja1RpbWVzdGFtcCI6IjIwMjYtMTEtMzBUMTE6MDU6MjMuMDAwWiIsInJlc3VsdHMiOlt7ImNvbmRpdGlvbiI6MCwibGFiZWwiOiIiLCJ0eXBlIjoidG9rZW5fYmFsYW5jZSIsImNoYWluSWQiOjEsIm1ldCI6dHJ1ZSwiZXZhbHVhdGVkQ29uZGl0aW9uIjp7InR5cGUiOiJ0b2tlbl9iYWxhbmNlIiwiY2hhaW5JZCI6MSwiY29udHJhY3RBZGRyZXNzIjoiMHhBMGI4Njk5MWM2MjE4YjM2YzFkMTlENGEyZTlFYjBjRTM2MDZlQjQ4Iiwib3BlcmF0b3IiOiJndGUiLCJ0aHJlc2hvbGQiOiIxIn0sImNvbmRpdGlvbkhhc2giOiIweDc0NjE4MjY2MzhhMjM4NjIwNTlkYTk0NzRmYTEyMDU0ODI5ZjY5NDAyMDcwMTQ5MWQ2NjAzOTViODdkZjYxMzIiLCJibG9ja051bWJlciI6IjB4MTk0YzdiZSIsImJsb2NrVGltZXN0YW1wIjoiMjAyNi0xMS0zMFQxMTowNToyMy4wMDBaIn0seyJjb25kaXRpb24iOjEsImxhYmVsIjoiIiwidHlwZSI6Im5mdF9vd25lcnNoaXAiLCJjaGFpbklkIjoxLCJtZXQiOnRydWUsImV2YWx1YXRlZENvbmRpdGlvbiI6eyJ0eXBlIjoibmZ0X293bmVyc2hpcCIsImNoYWluSWQiOjEsImNvbnRyYWN0QWRkcmVzcyI6IjB4NTdmMTg4N2E4QkYxOWIxNGZDMGRGNkZkOUIyYWNjOUFmMTQ3ZUE4NSIsIm9wZXJhdG9yIjoiZ3QiLCJ0aHJlc2hvbGQiOjB9LCJjb25kaXRpb25IYXNoIjoiMHhiMDZjNTZlOWUzNGY3OTQ3YzM5ZDkyZGY3MDNmNWQ4NzI2MGM5Y2IzZTljYzVlZjZiNTNiMGZjMGJkZmVmZTA0IiwiYmxvY2tOdW1iZXIiOiIweDE5NGM3YmUiLCJibG9ja1RpbWVzdGFtcCI6IjIwMjYtMTEtMzBUMTE6MDU6MjMuMDAwWiJ9LHsiY29uZGl0aW9uIjoyLCJsYWJlbCI6IkZhcmNhc3RlciBJRCIsInR5cGUiOiJmYXJjYXN0ZXJfaWQiLCJjaGFpbklkIjoxMCwibWV0IjpmYWxzZSwiZXZhbHVhdGVkQ29uZGl0aW9uIjp7InR5cGUiOiJmYXJjYXN0ZXJfaWQiLCJjaGFpbklkIjoxMCwib3BlcmF0b3IiOiJyZWdpc3RlcmVkIn0sImNvbmRpdGlvbkhhc2giOiIweDNlNzRlYzM4YTU0YWUzMDlhMzBmZWQwNjU3NGY1NWQ3YmE0YjMyNzcyZjdhMDFjNjQ3Y2QwNWRlODlmY2VhNzQiLCJibG9ja051bWJlciI6IjB4OThjYmY2MiIsImJsb2NrVGltZXN0YW1wIjoiMjAyNi0xMS0zMFQxMTowNTozMy4wMDBaIn1dLCJpc3MiOiJodHRwczovL2FwaS5pbnN1bWVybW9kZWwuY29tIiwic3ViIjoiMHhkOGRBNkJGMjY5NjRhRjlEN2VFZDllMDNFNTM0MTVEMzdhQTk2MDQ1IiwianRpIjoiQVRTVC1GQjk2QjY0MUE1MDI5OEJBIiwiaWF0IjoxNzk2MDM2NzMzLCJleHAiOjE3OTYwMzg1MzN9.SXWhN-rzaKnnDHFswvUdCJumy7WcFLIbuqR0hbDdisIcHhvP0oJQcZ-3JoQ2-Y5inLqXTtzfNpnwya5VSTm25w",
+      "pqSig": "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",
+      "pqKid": "insumer-attest-pq1",
+      "pqJwt": "eyJhbGciOiJNTC1EU0EtNjUiLCJ0eXAiOiJKV1QiLCJraWQiOiJpbnN1bWVyLWF0dGVzdC1wcTEifQ.eyJwYXNzIjpmYWxzZSwiY29uZGl0aW9uSGFzaCI6WyIweDc0NjE4MjY2MzhhMjM4NjIwNTlkYTk0NzRmYTEyMDU0ODI5ZjY5NDAyMDcwMTQ5MWQ2NjAzOTViODdkZjYxMzIiLCIweGIwNmM1NmU5ZTM0Zjc5NDdjMzlkOTJkZjcwM2Y1ZDg3MjYwYzljYjNlOWNjNWVmNmI1M2IwZmMwYmRmZWZlMDQiLCIweDNlNzRlYzM4YTU0YWUzMDlhMzBmZWQwNjU3NGY1NWQ3YmE0YjMyNzcyZjdhMDFjNjQ3Y2QwNWRlODlmY2VhNzQiXSwiYmxvY2tOdW1iZXIiOiIweDE5NGM3YmUiLCJibG9ja1RpbWVzdGFtcCI6IjIwMjYtMTEtMzBUMTE6MDU6MjMuMDAwWiIsInJlc3VsdHMiOlt7ImNvbmRpdGlvbiI6MCwibGFiZWwiOiIiLCJ0eXBlIjoidG9rZW5fYmFsYW5jZSIsImNoYWluSWQiOjEsIm1ldCI6dHJ1ZSwiZXZhbHVhdGVkQ29uZGl0aW9uIjp7InR5cGUiOiJ0b2tlbl9iYWxhbmNlIiwiY2hhaW5JZCI6MSwiY29udHJhY3RBZGRyZXNzIjoiMHhBMGI4Njk5MWM2MjE4YjM2YzFkMTlENGEyZTlFYjBjRTM2MDZlQjQ4Iiwib3BlcmF0b3IiOiJndGUiLCJ0aHJlc2hvbGQiOiIxIn0sImNvbmRpdGlvbkhhc2giOiIweDc0NjE4MjY2MzhhMjM4NjIwNTlkYTk0NzRmYTEyMDU0ODI5ZjY5NDAyMDcwMTQ5MWQ2NjAzOTViODdkZjYxMzIiLCJibG9ja051bWJlciI6IjB4MTk0YzdiZSIsImJsb2NrVGltZXN0YW1wIjoiMjAyNi0xMS0zMFQxMTowNToyMy4wMDBaIn0seyJjb25kaXRpb24iOjEsImxhYmVsIjoiIiwidHlwZSI6Im5mdF9vd25lcnNoaXAiLCJjaGFpbklkIjoxLCJtZXQiOnRydWUsImV2YWx1YXRlZENvbmRpdGlvbiI6eyJ0eXBlIjoibmZ0X293bmVyc2hpcCIsImNoYWluSWQiOjEsImNvbnRyYWN0QWRkcmVzcyI6IjB4NTdmMTg4N2E4QkYxOWIxNGZDMGRGNkZkOUIyYWNjOUFmMTQ3ZUE4NSIsIm9wZXJhdG9yIjoiZ3QiLCJ0aHJlc2hvbGQiOjB9LCJjb25kaXRpb25IYXNoIjoiMHhiMDZjNTZlOWUzNGY3OTQ3YzM5ZDkyZGY3MDNmNWQ4NzI2MGM5Y2IzZTljYzVlZjZiNTNiMGZjMGJkZmVmZTA0IiwiYmxvY2tOdW1iZXIiOiIweDE5NGM3YmUiLCJibG9ja1RpbWVzdGFtcCI6IjIwMjYtMTEtMzBUMTE6MDU6MjMuMDAwWiJ9LHsiY29uZGl0aW9uIjoyLCJsYWJlbCI6IkZhcmNhc3RlciBJRCIsInR5cGUiOiJmYXJjYXN0ZXJfaWQiLCJjaGFpbklkIjoxMCwibWV0IjpmYWxzZSwiZXZhbHVhdGVkQ29uZGl0aW9uIjp7InR5cGUiOiJmYXJjYXN0ZXJfaWQiLCJjaGFpbklkIjoxMCwib3BlcmF0b3IiOiJyZWdpc3RlcmVkIn0sImNvbmRpdGlvbkhhc2giOiIweDNlNzRlYzM4YTU0YWUzMDlhMzBmZWQwNjU3NGY1NWQ3YmE0YjMyNzcyZjdhMDFjNjQ3Y2QwNWRlODlmY2VhNzQiLCJibG9ja051bWJlciI6IjB4OThjYmY2MiIsImJsb2NrVGltZXN0YW1wIjoiMjAyNi0xMS0zMFQxMTowNTozMy4wMDBaIn1dLCJpc3MiOiJodHRwczovL2FwaS5pbnN1bWVybW9kZWwuY29tIiwic3ViIjoiMHhkOGRBNkJGMjY5NjRhRjlEN2VFZDllMDNFNTM0MTVEMzdhQTk2MDQ1IiwianRpIjoiQVRTVC1GQjk2QjY0MUE1MDI5OEJBIiwiaWF0IjoxNzk2MDM2NzMzLCJleHAiOjE3OTYwMzg1MzN9.i2BfvIB03iRPlj5vKiCoU5HRyF1RQfCTV77VZNIg_0liOJy3v5DhYQPdTMAx_4Sx1I7fSZeACO4dAtjE3oH3qZLyIBn7MJF7Q1IX8KVRqYwmidAJpaU9BJmOQJ29iDF0KJMKAYLHx_VrmbwLvI6IzAjzPjOESi4352ZF4mab-5_EOjoVd57SoaXEQYEkDxuRascaGHCblAfO5eqjUfg4Z7w1fL0IBX-OzpjCIBykkz3CRZ-Gqc6kpjXDoVnBiLAr1L-QWIRyzKdYjk8CPQza8c9Xpg5eSjBPn9IP8fNua59h6oetXvTvBQ_fzxdO2s9gKgDfpB4pLNdJzDoMrZO5Rqf8FqT36GFwEmjrR5IFZt-IcL908f6OUkZrCy6cfaLkTF7wzsn_vWmqIwMnyg_RdBLl2w6zCzMZK_RvIsZO2gfGIad_Lx-T3ZyrYdAtux0bPjsNVIt4-i-p8qI1Xo5gh-FkcCzO6zI53BNBxtGQacMVBVhqk-SNO7n90lF8pK8r82HFDQDB0LPXinRNA1qv9DoQIwh7rOsY_XeuEBmHbQREWdAOorgBxlrE49NwlTcsjMbbx54-y6cGf_TXJoWD0cSL9kafKe0Ivdo7we5RKpiFVOpT4J8-jUX-oroP6802k_BK6i8gspUg6602vPNJesGGknNRnpNaO2YXGP1BtkTBNQiA3zKNCPBTJT3U0hsi0E0ePCxPVY-mWpz2VL_4Vi_0ifHXvVxp_mBy0Oem_m2kF7q9o6N7-mqPmrLauxFQdZaC7Y8P1H31ytFzHxIzWRPMV3vpqbxsghQ6hXNLKALpNSNFjkaAZpLEecXONYGiclfoNHJHjyI9-neLdlCpAoTP22bzwbA2Aolr9E7wL1d4_G9lPOzV8tDRDFDtuWLIZcmGiIPLudzqI-TXXdLSMDtwymXu3sUmC1F2gliYq3W4ZV9f1C6NHDGRUPNkRxRJviCS8AEUiAo7x4IrmKoMz_Kt1gHFBD6Y68b3a4ISgCRQ7XBA2_C7bw0Ue5EMqqciC-ENW7fGndka-8PUuRWM8oyiULGcoNEHuvIfnqlULIOMS_Khu8R-K5F8ZC1Ww1GA5SeK4WJJknT4sXL-KX16djThk3PrvSqqDr2sMotf1N_gO1_EcSnkhILArEIF4wFYAck5XysmzPHz9rhaJhwLkxnqvbORimoVDN9AOUKkRuWd2HDLd4xPdZGB5IaOlP_p5Ynhr7fBqmoOsWZ9ZgG3pgiGcJeqMGnzsSDDNDmD0CF2Lj0PAOqMw4XRDzZIkw1D_7WaLFW5E2cWr5luhFWAk20pu7QMIUuO_c4raxyxqyKdBe4zLm9WWoAzw3zDLS5heg6UeciBse8-MbXLCUPWfMZzQcw3CI9k7p0YHO1loBebxLfqOseoX9jlNVowu0knC965jzeQQiV59oSDcQMcAy1KHblawnNSzRPzwRE6uiQUUGwgjzr_FBl0qBhDPkRZUbE44qyKCf2oQFuYWytconUj6APURFCU9zKJ-2U8o1lGd0sHOrQ77Dy2hPsIq2ut8gn3SF9cQOsD-YlF-RGo0nQ8lql-dGq1_hvCyVNuSyko1kQ4yY7aruQotiGNClWiWAgxGV8pEbn4V6y007J5J3uSTGFS61MIu7t0seCpzTeUreCqXjHuigyeooP_ZMc9yDQWAJjD2LmSaicQiMw4b45_dnwIyrToZp0q0iQw7bAex9_iRbD4XZ58h19sMKPEHhIoZV_WJatwezJq_crnamGvRFsd_jyr7FX0n6GhksrByri12OFe88phyk6CpS7qaHAsW6Aerc-_6sjbl3vCDe3rXf1RJS3yLD7mXrGk2Y3RNsmg7OayO8nohvBRBXmFtXGnPU_svx4FF1jih0kOLoY-6bIec955RK3T2MnuCl3vgkCKxqcHnmRQvmA-bvtjKZ3YJQBHWEq8a78ZJjcoqhzdcVJcGS4W10yKxIP-XB1672CbyAN_THzgUdKOx8jbRkIdP0f5-y9I8a_wpPkz07wPAWGv4ThHI2fMi_Ibepdxyizh27beDFBjSd8OpQZfZLn66tG8ZpGKlPnG7FEAtxfpSAooHLyhQIfGQV3neVMKrsryGuXrSKi3C-bNGJBBC38u1fCpHjh7k6Jkfs-kWBCKi4JcsU5EIgZ-0WsM_-ZQVYCwGKl7k_EABWofChkFU40bxZwD7-LkP-xpA6QmjnbnRPc_E9RT-tnwYFE7VfzOS0-ICIU49rP2hz9eIsOiO-7CB0pWK3g9PpE59AMkG0b4qRpzojjQEhQxlsXgtlbSowc88bDS4rCwMSpKGCIyHrtg1z5TRuBuIpjB87FdXjKqVi92tif1L7zwJZljUs_qtBhuxeNTlEd9P0cXCcije4rbD73b4zsRTH9MqyBvcLTcyRarCh4e2TRlEbeX61LcEcbRubapOcFil8x5JqoxrL48xSXZSHyhXeFQVR_PyIjGrsfSC7XQz9f-s3gqUcxxX8hNyQE7R40tDbfOZXdkpMojEDyDVZQ618i5QrZlGJ-hmmFRpLwcfcMqysm3LKc9vbsrTvsbEy-vJAcabpigFuZuNpsxXR49o-mZ7keSpyljZAtR24cEu6QwuDAele-8yNGqxcPuh-dCddI11cnhGjNL5GwQKe53nMkuuoM_xCgITEAF78JyXuT81_WSk5gt1LN6tLYZJ-HCYce_dR66v7UwcuwX4R8T3ddxD2BI0o8x9K3-4pK09kzTVclH3aNH6Eu4xCdzmS2G6qtSqq2zIiM1lC39nv7NezPVLp2B1AKXvoS4BJ4xggC35_aStbiJH-gtOs2SEWJAogUqT1Xxn0Gmoq71BQ8lGYBGCwRNJqoPlfWcNFVzaIqzEuIsY6PlVKBQP6xKASTAGNrILRc-sq502N6sr5B-tq_-ECh18xM2WTUk2fSHKeIe0GnMMFuU_bIMNce1W382ovHFwycJ_yKyauyVc9a6Ch5_RY_n8fAjXlGP0WLqDu4-GJD8oXwhDS_aFfzJjr-vMDRQNoI85vYHqPN-hTSylj2KE6X8kxFzbcspsO9ncUCfjJBE8zW73nkJYsqdBF7xVVf2kW4c4cutk76Lqz_-Ab3t3nN78P0UKnmzujMYmJQ468pfkOVjl90_J6SDMavF9k1GjeCYHNWzn8leW5Bo3VtM3S-PzN5fkPEl8zY8l56dTdhC1TVsVVHtcH9AiKbX1lTxeOGyR_OkgGKzc0erdkv-lr3KfCY_bWzdKzoOBHPTV_Mg_mgZ87xaURIIvmcEYrFLd8Iss1AMWn_hSF5wyovAxJXG5kPXKCOTSrwxLvUCuU9Fn-Xkv0U65i--MKUna946dX8SxYqPnOLpkvi4Zr-ql_JWLd0ZFSTnJteVVNEM-W5le8UmwPrzWuDE1JsAY0vvdtd09jLSdOWTYXt3QTzeXhWACj2Y4VGhEGhNZ81lMsHIyp4CWmTPC7vtEKnl-iDrxdSypjhr2a8ohI7VNTzop3R22v0ogag2EtOOIl4--l1irPBtR7bltP2P-kpzhycnyRDH_h25dWvHHPugdv4a90FZqLKhp97hEPD4etTF6_5h2Du31scjfkkR4KmcwjpXQS2sDbDz11WZBq4CECI0BJXmTPaWtkhG2pw2JQnjTOMXTil3tnkP_UNYrB5RoL2pbgrLG-dknCcKLFmc_VtZ0LLoeE_8Uu5v2njgIsxC1BLQMcaKQATXz8XjirT5cSUvJZlADlsSLru_rtyaNDfpz0j_U9wmUORNfA47_NFJADTn05zoxo3mpoJHXTSALYiyLCh4eMdF4WTOQdE3j7Rxk7GXC-sykqb6-JmkalPx1umuNKo31mIRZ7F_hkFSmyJnKphr0YXS3WAXD-4fWoG2Al4jtAsBVrh85heYhxRITFUdrvQf9SQg5RlyDxmxouh3nVwbcEUE2UZRg6E2a0jlhebrXLqplArKhhQQ0LQ91Fj6VVpBOSYYSuLpY-a_MCXdklzsMg5llsaAOUqZH2d75PgvJQr8p5aqdRSAOmEvUr_BE9TmJsKr7nmdOb-5SVvT4ynyThhwutyw6bsSJMPrUxJAXQekOrqJO170EsbHcMgVZkDWEYuYZ1eWw6YQa5SfBYHnR6VwPVPtV4wHCXp8VboSDKo8KVPUJaCSdmGYaDZ9lWIVzPsjQPhHzsNfqzh_m2TDpC2VIEhP3UTPuQ4_YniUxwbj0O-FTYOKArtS8IEPTD5gc2v4mynMuteUgpW1R4RMbjSa3zJ2eOkzZgzOAPa-z4MPeG9N9OT-k68fnlDbsxM2oLBpV6d9OXXlX72LhoYhD6hzUoWpH8pnpfQklueJ1au1KQTyoA7nbD5H-R-AC6gQK1RgbxUfQkVYam610fD1GC2NvTekwcTU3uMGCCYsQ5aw5_oGFF6g-QAAAAAAAAAAAAAAAAAABRAUGyQp"
+    },
+    "meta": {
+      "version": "1.0",
+      "timestamp": "2026-11-30T11:05:33.756Z",
+      "creditsRemaining": 999,
+      "creditsCharged": 1
+    }
+  },
+  "expected": {
+    "checks": {
+      "signature": true,
+      "conditionHashes": true,
+      "freshness": true,
+      "expiry": false,
+      "pq": true,
+      "jwt": true
+    },
+    "pq": {
+      "status": "verified"
+    },
+    "attestation": {
+      "pass": false,
+      "results": [
+        {
+          "met": true
+        },
+        {
+          "met": true
+        },
+        {
+          "met": false
+        }
+      ]
+    }
+  }
+}
