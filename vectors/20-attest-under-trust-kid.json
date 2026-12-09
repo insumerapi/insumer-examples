@@ -3,7 +3,8 @@
   "description": "Vector 01 presented under insumer-trust-v2, the kid that signs trust profiles.",
   "note": "Must fail. The kid resolves: insumer-trust-v2 is in the JWKS, and it names the same EC coordinates as insumer-attest-v2. What it does not do is sign attestations. A kid is bound to its artifact type as well as to a key and a scheme (attestations verify under insumer-attest-v1 or insumer-attest-v2, trust profiles under insumer-attest-v1 or insumer-trust-v2), and a verifier that resolves the key and stops there accepts an attestation relabelled as a trust profile, or the reverse, whenever the two kids share a key, which today they do. insumer-verify checks the binding from 1.8.2 onward. jwksUrl is pinned so that key resolution succeeds and the refusal is shown to come from the binding, not from a lookup failure. Vector 21 is the same mislabelling in the other direction.",
   "options": {
-    "jwksUrl": "https://insumermodel.com/.well-known/jwks.json"
+    "jwksUrl": "https://insumermodel.com/.well-known/jwks.json",
+    "pqRequiredFrom": null
   },
   "recompute": [
     {

@@ -2,7 +2,9 @@
   "vector": "06-second-chain-base",
   "description": "The same condition type on a second EVM chain: USDC on Base, gte 1.",
   "note": "Anchoring is per result, so a multi-chain attestation carries a different block per chain.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":8453,\"contractAddress\":\"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",

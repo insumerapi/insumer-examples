@@ -2,7 +2,9 @@
   "vector": "09-tampered-signature",
   "description": "Vector 01 with the first character of the signature altered.",
   "note": "The condition hash still reproduces, because the condition was untouched. This is the vector that proves a verifier reports signature failure and hash integrity independently rather than collapsing them into one boolean.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",

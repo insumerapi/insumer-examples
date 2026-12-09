@@ -2,7 +2,9 @@
   "vector": "05-multi-condition-mixed",
   "description": "Two conditions in one attestation, one met and one not.",
   "note": "Top-level pass is the AND across results, so it is false while results[0].met is true. Each result carries its own evaluatedCondition, conditionHash and anchor.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",

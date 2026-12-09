@@ -2,7 +2,9 @@
   "vector": "10-tampered-condition-hash",
   "description": "Vector 01 with the claimed conditionHash replaced, the condition itself left alone.",
   "note": "The inverse of vector 08. The hash is inside the signed payload, so editing it breaks the signature as well as failing recomputation.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",

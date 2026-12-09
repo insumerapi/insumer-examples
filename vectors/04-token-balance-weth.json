@@ -2,7 +2,9 @@
   "vector": "04-token-balance-weth",
   "description": "A second 18-decimal token: WETH on Ethereum mainnet, gte 1.",
   "note": "An 18-decimal token, met at the anchored block.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",

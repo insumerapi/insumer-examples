@@ -2,7 +2,9 @@
   "vector": "01-token-balance-met",
   "description": "A token_balance condition the wallet meets: USDC on Ethereum mainnet, gte 1.",
   "note": "Held more than the threshold at the anchored block. Re-derived from chain state before publication.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",

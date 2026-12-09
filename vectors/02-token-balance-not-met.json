@@ -2,7 +2,9 @@
   "vector": "02-token-balance-not-met",
   "description": "The same condition with a threshold the wallet does not meet: USDC gte 1000.",
   "note": "A signed false is a verdict, not an error. Thresholds are token/display units, so 1000 means 1000 USDC.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"1000\",\"type\":\"token_balance\"}",

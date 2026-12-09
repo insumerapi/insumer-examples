@@ -2,7 +2,9 @@
   "vector": "08-tampered-condition",
   "description": "Vector 01 with the signed threshold rewritten from \"1\" to \"0.000001\".",
   "note": "Both fail, for different reasons: the hash no longer matches the condition, and the condition sits inside the signed payload. The recompute block below shows reproduces:false.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\",\"operator\":\"gte\",\"threshold\":\"0.000001\",\"type\":\"token_balance\"}",

@@ -47,7 +47,7 @@ under are pinned in `package.json` in this directory, with a lockfile:
 | `insumer-verify` | 1.9.2 |
 | `@noble/post-quantum` | 0.7.1 |
 
-The Python package of the same name ([PyPI](https://pypi.org/project/insumer-verify/), 1.11.2, built in the same repository under `python/`) produced the same 30 verdicts from these files on 2026-11-30; its test suite runs vectors 01 to 27 offline against a saved copy of the JWKS, with `dilithium-py` in the role `@noble/post-quantum` plays here. Install it with `pip install "insumer-verify[pq]"`: a plain `pip install insumer-verify` leaves `dilithium-py` out, and the same thirteen vectors listed below then stop matching, without an error. Two implementations in two languages agreeing on every vector is still the issuer agreeing with itself; the invitation to disagree stands.
+The Python package of the same name ([PyPI](https://pypi.org/project/insumer-verify/), 1.11.2, built in the same repository under `python/`) produced the same 30 verdicts from these files on 2026-11-30; its test suite runs vectors 01 to 27 offline against a saved copy of the JWKS, with `dilithium-py` in the role `@noble/post-quantum` plays here. Before 2.0.0 install it with `pip install "insumer-verify[pq]"`: a plain `pip install insumer-verify` of 1.x leaves `dilithium-py` out, and the same thirteen vectors listed below then stop matching, without an error. From 2.0.0 `dilithium-py` is a required dependency, as `@noble/post-quantum` is for the npm package. Two implementations in two languages agreeing on every vector is still the issuer agreeing with itself; the invitation to disagree stands.
 
 `@noble/post-quantum` is what lets the verifier check the ML-DSA-65 signature. Without it every
 post-quantum signature is reported as `unverifiable`, and thirteen vectors stop matching their expectations: 12, 13,
@@ -240,8 +240,8 @@ scheme, and an artifact type, and a verifier has to honour all three:
 - **22** rewrites the `pqKid` to the other artifact's post-quantum kid. The classical checks are
   untouched and pass. The post-quantum kid resolves but names the wrong artifact type, so the
   post-quantum signature is `unverifiable`: a mislabelled post-quantum signature is evidence of nothing, and it is never
-  re-interpreted under the kid the verifier expected. Without a `pqRequiredFrom` cutoff that is
-  reported and not refused; under a cutoff that has passed it fails, as vector 15 does.
+  re-interpreted under the kid the verifier expected. Its options pin `pqRequiredFrom: null`, so
+  that is reported and not refused; under a cutoff that has passed it fails, as vector 15 does.
 - **23** is vector 11 without the JWKS fetch. On 11 the verifier is given a JWKS, fetches it and
   finds no key for the `kid`; on 23 it was given no JWKS URL, so it never fetches and holds only
   its built-in key, which the `kid` does not name. Both report the signature as could-not-verify,
@@ -350,8 +350,14 @@ vector 13, which the specification requires it to select by `kid`.
 Sixteen vectors carry a post-quantum signature: 12, 13, 14, 15, 17, 18, 19, 21, 22 and 24 to 30. The rest
 exercise the post-quantum rules without carrying one, reporting `absent`. Its verdict is reported separately from the classical checks (spec
 Section 12, Check 6): `refuted` always fails the artifact; `absent` and
-`unverifiable` fail only under the verifier's own `pqRequiredFrom` cutoff, judged by the
-verifier's clock, never by a timestamp inside the artifact.
+`unverifiable` fail from a cutoff judged by the verifier's clock, never by a timestamp inside
+the artifact. For a live access decision the specification says a verifier SHOULD require the
+post-quantum signature, with a RECOMMENDED cutoff of 2026-09-01T00:00:00Z, and
+`insumer-verify` 2.0.0 does so by default. A vector whose verdict depends on the cutoff states it in
+its `options`: the fifteen whose post-quantum signature is absent or unverifiable and whose
+expected verdict passes it (01 to 11, 19, 20, 22 and 23) pin `pqRequiredFrom: null`, added on
+2026-12-09, which means no cutoff. The verdicts are unchanged, and the pinned 1.9.2 reads `null`
+as no cutoff too.
 
 ## Wallets
 

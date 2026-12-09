@@ -2,7 +2,9 @@
   "vector": "03-token-balance-dai",
   "description": "An 18-decimal token: DAI on Ethereum mainnet, gte 1.",
   "note": "A different decimal scale from vector 01, an 18-decimal token rather than 6.",
-  "options": {},
+  "options": {
+    "pqRequiredFrom": null
+  },
   "recompute": [
     {
       "canonicalEvaluatedCondition": "{\"chainId\":1,\"contractAddress\":\"0x6B175474E89094C44Da98b954EedeAC495271d0F\",\"operator\":\"gte\",\"threshold\":\"1\",\"type\":\"token_balance\"}",
