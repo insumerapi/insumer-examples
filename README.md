@@ -1,6 +1,13 @@
 # InsumerAPI Examples
 
-Condition-based access infrastructure for 37 blockchains. Send a wallet and conditions, get a signed boolean. No secrets. No identity-first. No static credentials.
+Runnable code for the moment your app or agent has to decide about a wallet: give it a discount, let it in, accept its payment, or believe that a principal really authorized it. Each example sends a wallet and a condition to [InsumerAPI](https://insumermodel.com) and gets back a signed yes or no that anyone can verify offline. No node per chain, no token decimals to look up, no balance shown to anyone.
+
+- **Start in one command.** `bash quickstart.sh` creates a free key and runs a real check.
+- **Beyond EVM.** Separate examples for XRPL, Tron, Stellar and Sui, out of 37 chains in all.
+- **No key at all.** Two clients pay per call in USDC over x402.
+- **Agents checking agents.** ERC-8004 registration and ERC-7710 delegation checks on Base.
+- **On-chain consumers.** Solidity contracts that verify the signed result with the P-256 precompile, with 76 Foundry tests.
+- **Checkable offline.** Every attest and trust result is signed twice: ES256 and a post-quantum ML-DSA-65 signature.
 
 ## Try It (no key needed)
 
