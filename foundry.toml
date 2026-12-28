@@ -11,7 +11,7 @@ solc_version = "0.8.28"
 # Required for every *.t.sol suite to exercise real ECDSA P-256
 # verification.
 #
-# Real chain deployments (Base, Optimism, Arbitrum, Polygon, Scroll,
+# Real chain deployments (Base, Optimism, Arbitrum, Polygon,
 # ZKsync, Celo, etc.) provide the precompile at 0x0100 regardless of
 # their nominal EVM version; this setting only governs the local test
 # environment.

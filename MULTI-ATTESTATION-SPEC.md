@@ -12,7 +12,7 @@
 
 The Multi-Attestation Payload Format defines a composable envelope for bundling independently signed attestations from multiple issuers into a single verifiable object. Each attestation is self-describing — it carries its own algorithm, key identifier, and JWKS discovery endpoint. No shared registry or coordination between issuers is required. A relying party selects attestations by `type`, fetches each issuer's public key via standard JWKS, and verifies signatures independently.
 
-This format emerged from convergence across ten independent issuers contributing twelve signed dimensions: InsumerAPI (wallet state, the foundation layer, 37 chains), Revettr (compliance risk), ThoughtProof (reasoning integrity), RNWY (three dimensions: agent-level behavioral trust, operator-level wallet intelligence, AND MCP-server trust), Maiat (job performance), APS (passport grade), AgentID (trust verification), AgentGraph (security posture), SAR (settlement witness), and TrustLayer (cross-chain reputation, 19 chains). Each issuer publishes a JWKS endpoint and signs attestations using either ES256 or EdDSA. The payload format is algorithm-agnostic and supports both raw signatures (base64-encoded P1363) and compact JWS (JWT).
+This format emerged from convergence across ten independent issuers contributing twelve signed dimensions: InsumerAPI (wallet state, the foundation layer, 36 chains), Revettr (compliance risk), ThoughtProof (reasoning integrity), RNWY (three dimensions: agent-level behavioral trust, operator-level wallet intelligence, AND MCP-server trust), Maiat (job performance), APS (passport grade), AgentID (trust verification), AgentGraph (security posture), SAR (settlement witness), and TrustLayer (cross-chain reputation, 19 chains). Each issuer publishes a JWKS endpoint and signs attestations using either ES256 or EdDSA. The payload format is algorithm-agnostic and supports both raw signatures (base64-encoded P1363) and compact JWS (JWT).
 
 ---
 
@@ -109,7 +109,7 @@ An analytical split across the envelope worth naming because it clarifies how co
 
 | Dimension | Provider | Signed field |
 |---|---|---|
-| Wallet state (foundation, 37 chains) | InsumerAPI | `wallet` (EVM via `/v1/trust`) / JWT `sub` (non-EVM via `/v1/attest`) |
+| Wallet state (foundation, 36 chains) | InsumerAPI | `wallet` (EVM via `/v1/trust`) / JWT `sub` (non-EVM via `/v1/attest`) |
 | Behavioral trust (agent) | RNWY v2 | `owner` |
 | Wallet intelligence (operator) | RNWY `rnwy-wallet-v1` | `sub`, `wallet` |
 | Job performance | Maiat | `sub`, `agent` |
@@ -141,13 +141,13 @@ Under the SAR `settlement-witness-verified-v0.2-counterparty-bound` receipt prof
 
 ### 3.1 InsumerAPI — `wallet_state` (foundation layer)
 
-**InsumerAPI is the foundation layer.** It reads wallet state across 37 chains (31 EVM + Solana + XRPL + Bitcoin + Tron + Stellar + Sui) and establishes the chain context every other dimension composes on top of. The other eleven dimensions answer specialized questions; the foundation answers "what does this wallet actually hold and do on-chain."
+**InsumerAPI is the foundation layer.** It reads wallet state across 36 chains (30 EVM + Solana + XRPL + Bitcoin + Tron + Stellar + Sui) and establishes the chain context every other dimension composes on top of. The other eleven dimensions answer specialized questions; the foundation answers "what does this wallet actually hold and do on-chain."
 
 Privacy-preserving on-chain verification. Returns signed booleans. No balances exposed.
 
 **Endpoint routing by wallet format:**
 
-- **EVM wallets** → `POST /v1/trust`: a curated multi-chain trust profile. Returns an ECDSA-signed fact profile across stablecoins, governance tokens, NFTs, staking positions, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names and account code (155 base checks on 27 chains, up to 176 on 29 with the optional wallets). An EVM wallet is the mandatory anchor for this endpoint.
+- **EVM wallets** → `POST /v1/trust`: a curated multi-chain trust profile. Returns an ECDSA-signed fact profile across stablecoins, governance tokens, NFTs, staking positions, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names and account code (154 base checks on 26 chains, up to 175 on 28 with the optional wallets). An EVM wallet is the mandatory anchor for this endpoint.
 - **Non-EVM wallets (Solana, XRPL, Bitcoin, Tron, Stellar, Sui)** → `POST /v1/attest` with `format: "jwt"` and chain-appropriate conditions. The wallet lands in the signed JWT `sub` claim, making the binding cryptographic even for non-EVM formats.
 
 | Property | Value |

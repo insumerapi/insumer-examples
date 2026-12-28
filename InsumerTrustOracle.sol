@@ -15,12 +15,12 @@ pragma solidity ^0.8.20;
  *
  * Score derivation (off-chain, by relayer):
  *   The trust profile returns summary.totalPassed and summary.totalChecks
- *   (155 base checks across 10 dimensions in condition set "2026-10-08": stablecoins,
+ *   (154 base checks across 10 dimensions in condition set "2026-12-28": stablecoins,
  *   governance, NFTs, staking, institutional stablecoins, tokenized treasuries,
- *   stablecoin deposits, wrapped bitcoin, names, account; up to 176 with the optional
+ *   stablecoin deposits, wrapped bitcoin, names, account; up to 175 with the optional
  *   Solana, XRPL, Bitcoin and Tron wallets). Every check is a presence check.
  *   Score = round(totalPassed / totalChecks * 100).
- *   Example: 19/155 passed = score 12. Empty wallet = score 0.
+ *   Example: 19/154 passed = score 12. Empty wallet = score 0.
  *   The denominator follows the signed conditionSetVersion: the 2026-10 set more than
  *   tripled it (45 -> 145) and the 2026-10-08 set raised it to 155, so a score computed
  *   this way changes with the set for the same holdings. A consumer that stored a threshold against
@@ -53,7 +53,7 @@ pragma solidity ^0.8.20;
  *   the post-quantum signature.
  *
  * RIP-7212 P256VERIFY precompile availability:
- *   Base, Optimism, Arbitrum, Polygon, Scroll, ZKsync, Celo, and other L2s.
+ *   Base, Optimism, Arbitrum, Polygon, ZKsync, Celo, and other L2s.
  *
  * InsumerAPI public key:  https://insumermodel.com/.well-known/jwks.json
  * Verification library:   npm install insumer-verify

@@ -1,7 +1,7 @@
 {
   "name": "insumer-examples",
   "version": "1.1.0",
-  "description": "Code examples for InsumerAPI: on-chain verification across 37 blockchains",
+  "description": "Code examples for InsumerAPI: on-chain verification across 36 blockchains",
   "main": "verify.js",
   "scripts": {
     "start": "node verify.js"

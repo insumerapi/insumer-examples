@@ -6,7 +6,7 @@
 
 **Status:** Proposed 9th provider category, parallel in shape to `compliance_risk` (Alexander Lawson, Revettr) and `transactional` / `sovereignty` (Erik Newton, Verascore).
 
-**Updated 2026-10-08:** the trust-profile figures below (check counts, dimension list, the `conditionSetVersion` example) were refreshed to the current condition set: 155 base checks across 27 chains in 10 dimensions (an `account` dimension joined: contract code and EIP-7702 delegation on five EVM chains), up to 176 across 29 in 14, and `conditionSetVersion` a dated set id (`"2026-10-08"`) on every key version. The previous refresh (2026-10-01) gave 145 across 27 in 9, up to 166 across 29 in 13, under `"2026-10"`. The argument is unchanged; the figures as originally posted are in the git history of this file.
+**Updated 2026-12-28:** the chain and trust-profile figures below were refreshed after the Scroll network was retired: 36 chains, 154 base checks across 26 chains in 10 dimensions, up to 175 across 28 in 14, and `conditionSetVersion` a dated set id (`"2026-12-28"`) on every key version. The 2026-10-08 refresh gave 155 across 27 in 10 (an `account` dimension joined: contract code and EIP-7702 delegation on five EVM chains), up to 176 across 29 in 14, under `"2026-10-08"`. The 2026-10-01 refresh gave 145 across 27 in 9, up to 166 across 29 in 13, under `"2026-10"`. The argument is unchanged; the figures as originally posted are in the git history of this file.
 
 ---
 
@@ -122,9 +122,9 @@ curl -X POST https://api.insumermodel.com/v1/keys/create \
 curl -s https://insumermodel.com/.well-known/jwks.json
 
 # Profile a wallet across the default curated condition set (10 dimensions,
-# 155 base checks at time of writing: stablecoins, governance, NFTs, staking,
+# 154 base checks at time of writing: stablecoins, governance, NFTs, staking,
 # institutional stablecoins, tokenized treasuries, stablecoin deposits,
-# wrapped bitcoin, names, account; up to 176 checks in 14 dimensions with the optional
+# wrapped bitcoin, names, account; up to 175 checks in 14 dimensions with the optional
 # Solana, XRPL, Bitcoin and Tron wallets)
 curl -s -X POST https://api.insumermodel.com/v1/trust \
   -H "Content-Type: application/json" \
@@ -163,7 +163,7 @@ Proposing a hybrid model that fits Erik's `refresh_hint` framework:
 | `refresh_hint.max_age_seconds` | 1800 | Hard ceiling. No `wallet_state` attestation should be trusted beyond 30 minutes without refresh, even if the bound block is still within the consumer's depth tolerance. |
 | `stale_action` | `"hard_fail"` | Default fail-closed. For payment-enforcement consumers this is the safe default — concede on Alexander's same-argument reasoning for `compliance_risk`. Configurable per deployment. |
 
-For multi-chain attestations (the `POST /v1/trust` endpoint returns a single envelope containing per-condition `blockNumber` and `chainId` for each of the 155 base checks at time of writing), the `refresh_hint.bound_block_number` and `bound_chain_id` become arrays indexed by condition, or, cleaner, the whole `refresh_hint` is per-result rather than per-envelope. I think per-result is the right shape but want to discuss it.
+For multi-chain attestations (the `POST /v1/trust` endpoint returns a single envelope containing per-condition `blockNumber` and `chainId` for each of the 154 base checks at time of writing), the `refresh_hint.bound_block_number` and `bound_chain_id` become arrays indexed by condition, or, cleaner, the whole `refresh_hint` is per-result rather than per-envelope. I think per-result is the right shape but want to discuss it.
 
 The 30-minute `max_age` is not a negotiable lower bound for `wallet_state`. A consumer that wants a 5-minute refresh cycle should just re-query rather than ask the provider to emit shorter-lived signatures — the cryptographic cost dominates, and the provider already has the block number in signature scope so the consumer can always reason about staleness directly.
 
@@ -186,14 +186,14 @@ InsumerAPI is live and can serve as a reference implementation for the `wallet_s
 | Key ID | `insumer-attest-v2` (attest) / `insumer-trust-v2` (trust) / `insumer-attest-v1` (pre-2026-06-10 keys) |
 | Free key endpoint | `POST https://api.insumermodel.com/v1/keys/create` — returns the key immediately, no credit card |
 | Per-condition attestation | `POST https://api.insumermodel.com/v1/attest` — caller-supplied conditions, returns raw sig + compact JWS |
-| Curated wallet profile | `POST https://api.insumermodel.com/v1/trust`: EVM wallet, 10 dimensions (stablecoins, governance, NFTs, staking, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names, account), 155 base checks at time of writing; up to 176 checks in 14 dimensions with optional Solana, XRPL, Bitcoin and Tron wallets |
+| Curated wallet profile | `POST https://api.insumermodel.com/v1/trust`: EVM wallet, 10 dimensions (stablecoins, governance, NFTs, staking, institutional stablecoins, tokenized treasuries, stablecoin deposits, wrapped bitcoin, names, account), 154 base checks at time of writing; up to 175 checks in 14 dimensions with optional Solana, XRPL, Bitcoin and Tron wallets |
 | Signed payload scope | `wallet` is committed inside the signed bytes (`sub` claim for JWT, `wallet` field for `POST /v1/trust`) |
-| Chain coverage | 37 chains — 31 EVM (including Ethereum, Base, Arbitrum, Optimism, Polygon, BNB, Avalanche, XDC, Linea, Scroll, zkSync, Celo, Gnosis, and others) + Solana + XRPL + Bitcoin + Tron + Stellar + Sui |
+| Chain coverage | 36 chains — 30 EVM (including Ethereum, Base, Arbitrum, Optimism, Polygon, BNB, Avalanche, XDC, Linea, zkSync, Celo, Gnosis, and others) + Solana + XRPL + Bitcoin + Tron + Stellar + Sui |
 | Signature format | P1363 base64 (64 bytes) for raw signatures, or compact JWS when `format: "jwt"` is requested on `/v1/attest` |
 | Condition tamper detection | Each result includes a `conditionHash` = SHA-256 of the canonical (sorted-key) evaluated condition JSON — consumers that submitted conditions can recompute and compare |
 | Privacy | Attestations expose boolean `met: true/false` per condition, never the underlying balance — threshold satisfaction, not position disclosure |
 
-InsumerAPI has been running in production for 37-chain wallet state evaluation since before this spec was drafted. It is already the foundation layer in `MULTI-ATTESTATION-SPEC.md` (issue [`insumerapi/insumer-examples#1`](https://github.com/insumerapi/insumer-examples/issues/1)), underneath nine specialized dimensions including three that are already reference implementations in the RFC (AgentGraph, RNWY, AgentID). The foundation shape is: `wallet_state` answers "what does this wallet hold and do on-chain," and the specialized dimensions answer adjacent questions on top of that foundation.
+InsumerAPI has been running in production for 36-chain wallet state evaluation since before this spec was drafted. It is already the foundation layer in `MULTI-ATTESTATION-SPEC.md` (issue [`insumerapi/insumer-examples#1`](https://github.com/insumerapi/insumer-examples/issues/1)), underneath nine specialized dimensions including three that are already reference implementations in the RFC (AgentGraph, RNWY, AgentID). The foundation shape is: `wallet_state` answers "what does this wallet hold and do on-chain," and the specialized dimensions answer adjacent questions on top of that foundation.
 
 ## Weighing in on the open questions
 
@@ -231,7 +231,7 @@ There is one edge case worth flagging: the `evaluatedCondition` object inside ea
 
 ### Schema versioning
 
-Agreed with @eriknewton's `envelope_version: "1.0.0"` proposal at the top level with semver, and providers committing to supporting at least N and N-1 major versions during a 6-month deprecation window. For `wallet_state` specifically, there is one additional versioning axis worth naming: the **condition set version** for curated wallet profiles (`POST /v1/trust` style endpoints). InsumerAPI already emits `conditionSetVersion` as a signed field: a dated set id (`"2026-10-08"` at time of writing), the same on every key version, that names the check list run; readers log it and must not reject on it. When a curated set changes (new chain added, new dimension added, operator semantics tweaked), a signed version field of this kind is what lets a consumer that pinned one version explicitly decide whether to accept another. This is cleaner than conflating condition set evolution with envelope schema evolution.
+Agreed with @eriknewton's `envelope_version: "1.0.0"` proposal at the top level with semver, and providers committing to supporting at least N and N-1 major versions during a 6-month deprecation window. For `wallet_state` specifically, there is one additional versioning axis worth naming: the **condition set version** for curated wallet profiles (`POST /v1/trust` style endpoints). InsumerAPI already emits `conditionSetVersion` as a signed field: a dated set id (`"2026-12-28"` at time of writing), the same on every key version, that names the check list run; readers log it and must not reject on it. When a curated set changes (new chain added, new dimension added, operator semantics tweaked), a signed version field of this kind is what lets a consumer that pinned one version explicitly decide whether to accept another. This is cleaner than conflating condition set evolution with envelope schema evolution.
 
 Suggest the RFC allow providers to include an optional `provider_schema_version` field alongside the top-level `envelope_version` for exactly this case. Other categories may or may not need it; `wallet_state` definitely does.
 
@@ -239,6 +239,6 @@ Suggest the RFC allow providers to include an optional `provider_schema_version`
 
 Adding `wallet_state` as the 9th category closes the payment-enforcement gap. The existing eight categories collectively tell you whether an agent is well built, well behaved, properly identified, historically reliable, regulatorily clean, and operating under known sovereignty posture. None of them tell you whether the wallet bound to that agent can actually pay, at this block, across every chain it might hold assets on, verified against an independent signed source. That is the role `wallet_state` fills.
 
-InsumerAPI has live endpoints, verified JWKS, compact JWS output, an attestation envelope that already matches the RFC's structure, a 37-chain signed foundation, and existing wallet-bound semantics (the wallet lives inside signature scope via the `sub` claim on JWT or the top-level `wallet` field on `/v1/trust`). Happy to tune fields during the v0.2 review and test interoperability with other providers. Happy to draft the formal Section 3.9 (`wallet_state`) addition for the v0.2 source alongside Alexander's Section 3.8 (`compliance_risk`) if that helps land both categories in the same draft.
+InsumerAPI has live endpoints, verified JWKS, compact JWS output, an attestation envelope that already matches the RFC's structure, a 36-chain signed foundation, and existing wallet-bound semantics (the wallet lives inside signature scope via the `sub` claim on JWT or the top-level `wallet` field on `/v1/trust`). Happy to tune fields during the v0.2 review and test interoperability with other providers. Happy to draft the formal Section 3.9 (`wallet_state`) addition for the v0.2 source alongside Alexander's Section 3.8 (`compliance_risk`) if that helps land both categories in the same draft.
 
 On the v1.0 venue move to a neutral `trust-evidence-format` org: appreciate the heads-up Alexander already offered on the other comment and happy to coordinate jointly with @kenneives, @eriknewton, and @AlexanderLawson17 so every reference implementation lands with commit rights from day one. Standing by.

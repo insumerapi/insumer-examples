@@ -42,7 +42,7 @@ import "./InsumerAttestationToken.sol";
  *   consume the post-quantum signature.
  *
  * P256VERIFY precompile (0x0100): RIP-7212 on L2s such as Base, Optimism,
- *   Arbitrum, Polygon, Scroll, ZKsync, Celo; EIP-7951 on L1. Deploy only on a
+ *   Arbitrum, Polygon, ZKsync, Celo; EIP-7951 on L1. Deploy only on a
  *   chain that provides it.
  *
  * InsumerAPI public key:  https://insumermodel.com/.well-known/jwks.json

@@ -3,7 +3,7 @@
 Runnable code for the moment your app or agent has to decide about a wallet: give it a discount, let it in, accept its payment, or believe that a principal really authorized it. Each example sends a wallet and a condition to [InsumerAPI](https://insumermodel.com) and gets back a signed yes or no that anyone can verify offline. No node per chain, no token decimals to look up, no balance shown to anyone.
 
 - **Start in one command.** `bash quickstart.sh` creates a free key and runs a real check.
-- **Beyond EVM.** Separate examples for XRPL, Tron, Stellar and Sui, out of 37 chains in all.
+- **Beyond EVM.** Separate examples for XRPL, Tron, Stellar and Sui, out of 36 chains in all.
 - **No key at all.** Two clients pay per call in USDC over x402.
 - **Agents checking agents.** ERC-8004 registration and ERC-7710 delegation checks on Base.
 - **On-chain consumers.** Solidity contracts that verify the signed result with the P-256 precompile, with 76 Foundry tests.
@@ -113,7 +113,7 @@ Note on key versions: every newly created key is **v2**: thresholds go in as dec
 Ten condition types, mixable in a single call:
 
 - **Token balances** (`token_balance`): Does this wallet hold at least X of token Y on chain Z?
-- **NFT ownership** (`nft_ownership`): Does this wallet own an NFT from collection Y? 33 chains (31 EVM, Solana and XRPL), including XRPL NFTs with taxon filters
+- **NFT ownership** (`nft_ownership`): Does this wallet own an NFT from collection Y? 32 chains (30 EVM, Solana and XRPL), including XRPL NFTs with taxon filters
 - **EAS attestations** (`eas_attestation`): Does this wallet hold an on-chain attestation matching a schema and attester? Pre-configured compliance templates via `GET /v1/compliance/templates`
 - **Farcaster identity** (`farcaster_id`): Is this wallet a registered Farcaster identity?
 - **Arbitrary view calls** (`evm_view_call`): Does `anyViewFunction(address)` on your contract return `true` for this wallet?
@@ -125,10 +125,10 @@ Ten condition types, mixable in a single call:
 
 Plus:
 
-- **Multiple conditions**: Up to 10 conditions per call, across any mix of 37 chains
-- **Cross-chain**: Ethereum, Base, Polygon, Arbitrum, Optimism, Avalanche, BNB Chain, XDC, Solana, XRPL, Bitcoin, Tron, Stellar, Sui, and 23 more EVM chains
-- **Merkle storage proofs**: `proof: "merkle"` adds EIP-1186 storage proofs for trustless verification against block headers: token balance slots on 27 of 31 EVM chains (not available on ZKsync Era, Sei, Viction or XDC Network, nor on any non-EVM chain), account proofs for native balances and `account_code`, and delegation revocation slots (2 credits instead of 1)
-- **Fact profiles**: 155 base checks across 27 chains in 10 dimensions, up to 176 across 29 chains in 14 with the optional wallets (`POST /v1/trust`); no score, no opinion, just cryptographically verifiable evidence organized by dimension. Every check is a presence check. The signed `conditionSetVersion` (currently `2026-10-08`) names the check list run; log it, never reject on it. Batch up to 10 wallets in one call via `POST /v1/trust/batch`
+- **Multiple conditions**: Up to 10 conditions per call, across any mix of 36 chains
+- **Cross-chain**: Ethereum, Base, Polygon, Arbitrum, Optimism, Avalanche, BNB Chain, XDC, Solana, XRPL, Bitcoin, Tron, Stellar, Sui, and 22 more EVM chains
+- **Merkle storage proofs**: `proof: "merkle"` adds EIP-1186 storage proofs for trustless verification against block headers: token balance slots on 26 of 30 EVM chains (not available on ZKsync Era, Sei, Viction or XDC Network, nor on any non-EVM chain), account proofs for native balances and `account_code`, and delegation revocation slots (2 credits instead of 1)
+- **Fact profiles**: 154 base checks across 26 chains in 10 dimensions, up to 175 across 28 chains in 14 with the optional wallets (`POST /v1/trust`); no score, no opinion, just cryptographically verifiable evidence organized by dimension. Every check is a presence check. The signed `conditionSetVersion` (currently `2026-12-28`) names the check list run; log it, never reject on it. Batch up to 10 wallets in one call via `POST /v1/trust/batch`
 
 Every attest and trust response is signed twice: ES256 (ECDSA P-256) and a post-quantum ML-DSA-65 signature. Pass the wallet auth result to downstream systems as cryptographic proof without re-querying the chain.
 
@@ -180,7 +180,7 @@ curl -s -X POST https://api.insumermodel.com/v1/attest \
 
 EVM Solidity contracts that consume InsumerAPI's off-chain signed attestations on-chain. The off-chain primitive issues a signed verdict over a wallet's condition set; these contracts verify the signature against the published JWKS via the `P256VERIFY` precompile (`0x0100`), then expose a verifiable result to a consumer surface. Same family across three ERC consumer specs: one primitive, three consumer interfaces.
 
-Deploy on chains that provide `P256VERIFY` (RIP-7212 on L2s such as Base, Optimism, Arbitrum, Polygon, Scroll, ZKsync, Celo; EIP-7951 on L1). Issuer JWKS: `https://api.insumermodel.com/.well-known/jwks.json` (P-256 / ES256; the three ES256 `kid`s resolve to the same key, so the contracts verify against one set of coordinates regardless of signing scheme).
+Deploy on chains that provide `P256VERIFY` (RIP-7212 on L2s such as Base, Optimism, Arbitrum, Polygon, ZKsync, Celo; EIP-7951 on L1). Issuer JWKS: `https://api.insumermodel.com/.well-known/jwks.json` (P-256 / ES256; the three ES256 `kid`s resolve to the same key, so the contracts verify against one set of coordinates regardless of signing scheme).
 
 | File | Spec | Role |
 |------|------|------|
@@ -239,9 +239,9 @@ if (res.status === 503 && result.error?.code === "rpc_failure") {
 }
 ```
 
-## Supported Chains (37)
+## Supported Chains (36)
 
-**EVM (31):** Ethereum (1), BNB Chain (56), Base (8453), Avalanche (43114), Polygon (137), Arbitrum (42161), Optimism (10), XDC (50), Chiliz (88888), Soneium (1868), Plume (98866), Sonic (146), Gnosis (100), Mantle (5000), Scroll (534352), Linea (59144), zkSync Era (324), Taiko (167000), Ronin (2020), Celo (42220), Viction (88), opBNB (204), World Chain (480), Unichain (130), Ink (57073), Sei (1329), Berachain (80094), ApeChain (33139), Robinhood Chain (4663), Arc (5042), Tempo (4217)
+**EVM (30):** Ethereum (1), BNB Chain (56), Base (8453), Avalanche (43114), Polygon (137), Arbitrum (42161), Optimism (10), XDC (50), Chiliz (88888), Soneium (1868), Plume (98866), Sonic (146), Gnosis (100), Mantle (5000), Linea (59144), zkSync Era (324), Taiko (167000), Ronin (2020), Celo (42220), Viction (88), opBNB (204), World Chain (480), Unichain (130), Ink (57073), Sei (1329), Berachain (80094), ApeChain (33139), Robinhood Chain (4663), Arc (5042), Tempo (4217)
 
 **Non-EVM (6):** Solana (`chainId: "solana"`), XRPL (`chainId: "xrpl"`: native XRP, trust line tokens, NFTs), Bitcoin (`bitcoinWallet`: native BTC, P2PKH/P2SH/bech32/Taproot), Tron (`chainId: "tron"`: native TRX, TRC-20 incl. USDT-TRC20), Stellar (`chainId: "stellar"`: native XLM, classic trustlines incl. USDC and BENJI), Sui (`chainId: "sui"`: native SUI, Sui-native tokens incl. USDC)
 
@@ -319,7 +319,7 @@ Spec: [MULTI-ATTESTATION-SPEC.md](./MULTI-ATTESTATION-SPEC.md) | Blog: [Would Yo
 
 ## Agent-to-Agent Sessions (AgentTalk)
 
-A SCIF for AI agents. Every agent in the room verifies the same on-chain conditions before information moves, like verifying clearance before entering a secure facility. Bilateral sessions, working groups, or town halls. No artificial cap on participants. Up to 10 composable conditions per channel across any mix of 37 chains.
+A SCIF for AI agents. Every agent in the room verifies the same on-chain conditions before information moves, like verifying clearance before entering a secure facility. Bilateral sessions, working groups, or town halls. No artificial cap on participants. Up to 10 composable conditions per channel across any mix of 36 chains.
 
 ```json
 {
@@ -336,7 +336,7 @@ A SCIF for AI agents. Every agent in the room verifies the same on-chain conditi
 }
 ```
 
-Six conditions, three chains, every agent in the room, all must pass. But this is only one configuration. One condition on one chain, or ten spanning all 37. Two agents or two hundred. The strength of the lock and the size of the room are at the creator's discretion.
+Six conditions, three chains, every agent in the room, all must pass. But this is only one configuration. One condition on one chain, or ten spanning all 36. Two agents or two hundred. The strength of the lock and the size of the room are at the creator's discretion.
 
 Dynamic enforcement: lose a credential, get ejected on re-verify. Creator can kick. Agents can leave.
 

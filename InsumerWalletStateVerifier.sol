@@ -57,7 +57,7 @@ interface IWalletStateVerifier {
 ///
 ///      JWKS for the signing key: https://api.insumermodel.com/v1/jwks
 ///      Deploy only on a chain that provides `P256VERIFY` at `0x0100`
-///      (RIP-7212 on L2s such as Base, Optimism, Arbitrum, Polygon, Scroll,
+///      (RIP-7212 on L2s such as Base, Optimism, Arbitrum, Polygon,
 ///      ZKsync, Celo; EIP-7951 on L1).
 ///
 ///      Post-quantum signature: every attest response is signed twice, ES256
