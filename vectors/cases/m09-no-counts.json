@@ -1,0 +1,62 @@
+{
+  "vector": "m09-no-counts",
+  "description": "Both counts removed. A control: an attestation carrying neither count passes this check.",
+  "derivedFrom": "01-token-balance-met",
+  "specification": "Section 12, Check 2a",
+  "verifierTime": "2026-12-31T00:00:00.000Z",
+  "options": {
+    "pqRequiredFrom": null
+  },
+  "response": {
+    "ok": true,
+    "data": {
+      "attestation": {
+        "id": "ATST-E968E5993E8D89A2",
+        "pass": true,
+        "results": [
+          {
+            "condition": 0,
+            "label": "",
+            "type": "token_balance",
+            "chainId": 1,
+            "met": true,
+            "evaluatedCondition": {
+              "type": "token_balance",
+              "chainId": 1,
+              "contractAddress": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+              "operator": "gte",
+              "threshold": "1"
+            },
+            "conditionHash": "0x7461826638a23862059da9474fa12054829f694020701491d660395b87df6132",
+            "blockNumber": "0x18a8ac5",
+            "blockTimestamp": "2026-08-28T22:24:59.000Z"
+          }
+        ],
+        "attestedAt": "2026-08-28T22:25:11.944Z",
+        "expiresAt": "2026-08-28T22:55:11.944Z"
+      },
+      "sig": "B6/KZxcRoJHSJi/Nprr567POnDS7fF2I/+BOQxOvA8BJhMOY6Sy4PK5zbYRkoeGQc27ZyNRXyNSc2jHpXlyByQ==",
+      "kid": "insumer-attest-v2"
+    },
+    "meta": {
+      "version": "1.0",
+      "timestamp": "2026-08-28T22:25:12.116Z",
+      "creditsRemaining": 989,
+      "creditsCharged": 1
+    }
+  },
+  "expected": {
+    "valid": false,
+    "checks": {
+      "signature": true,
+      "conditionHashes": true,
+      "counts": true,
+      "freshness": true,
+      "expiry": false,
+      "pq": true
+    },
+    "pq": {
+      "status": "absent"
+    }
+  }
+}

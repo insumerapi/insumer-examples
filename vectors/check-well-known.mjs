@@ -8,7 +8,7 @@
 // so the two can drift; this is how that gets noticed.
 //
 // SHA256SUMS is checked first, without the network: every listed file must match its digest,
-// and every vector, the saved key set, the runner and the two package files must be listed.
+// and every vector and extra case, the saved key set, both runners and the two package files must be listed.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,9 +22,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const listed = new Map(
   readFileSync(join(here, "SHA256SUMS"), "utf8").trimEnd().split("\n").map((l) => [l.slice(66), l.slice(0, 64)])
 );
-const covered = readdirSync(here).filter((f) =>
-  /^(\d\d-.*\.json|jwks-.*\.json|run\.mjs|package(-lock)?\.json)$/.test(f)
-);
+const covered = [
+  ...readdirSync(here).filter((f) =>
+    /^(\d\d-.*\.json|jwks-.*\.json|run\.mjs|package(-lock)?\.json)$/.test(f)
+  ),
+  ...readdirSync(join(here, "cases")).map((f) => `cases/${f}`),
+];
 let badSums = 0;
 for (const f of new Set([...covered, ...listed.keys()])) {
   const p = join(here, f);

@@ -7,11 +7,12 @@
   "scripts": {
     "test": "node run.mjs",
     "test:offline": "node run.mjs --offline",
-    "sums": "shasum -a 256 [0-9][0-9]-*.json jwks-*.json package-lock.json package.json run.mjs > SHA256SUMS",
+    "test:cases": "node cases/run.mjs",
+    "sums": "shasum -a 256 [0-9][0-9]-*.json jwks-*.json package-lock.json package.json run.mjs cases/*.json cases/run.mjs > SHA256SUMS",
     "check-well-known": "node check-well-known.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "0.7.1",
-    "insumer-verify": "1.9.2"
+    "insumer-verify": "2.0.0"
   }
 }

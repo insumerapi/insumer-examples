@@ -22,6 +22,7 @@ it refuses.
 npm ci          # installs exactly the pinned versions below, from the lockfile
 node run.mjs
 node run.mjs --offline      # the same thirty verdicts with no network request
+node cases/run.mjs          # twenty extra cases, no network request (see "The extra cases")
 shasum -a 256 -c SHA256SUMS # or sha256sum -c: checks the files against the list in this directory
 node check-well-known.mjs   # optional: compares the discovery copy served at insumermodel.com
 ```
@@ -47,18 +48,18 @@ under are pinned in `package.json` in this directory, with a lockfile:
 
 | Package | Version |
 |---|---|
-| `insumer-verify` | 1.9.2 |
+| `insumer-verify` | 2.0.0 |
 | `@noble/post-quantum` | 0.7.1 |
 
-The Python package of the same name ([PyPI](https://pypi.org/project/insumer-verify/), 1.11.2, built in the same repository under `python/`) produced the same 30 verdicts from these files on 2026-11-30; its test suite runs vectors 01 to 27 offline against a saved copy of the JWKS, with `dilithium-py` in the role `@noble/post-quantum` plays here. Before 2.0.0 install it with `pip install "insumer-verify[pq]"`: a plain `pip install insumer-verify` of 1.x leaves `dilithium-py` out, and the same thirteen vectors listed below then stop matching, without an error. From 2.0.0 `dilithium-py` is a required dependency, as `@noble/post-quantum` is for the npm package. Two implementations in two languages agreeing on every vector is still the issuer agreeing with itself; the invitation to disagree stands.
+The Python package of the same name ([PyPI](https://pypi.org/project/insumer-verify/), 2.0.0, built in the same repository under `python/`) produced the same 30 verdicts from these files, and the same verdicts on the twenty extra cases, on 2026-12-30; its test suite runs vectors 01 to 27 offline against a saved copy of the JWKS, with `dilithium-py` in the role `@noble/post-quantum` plays here. Before 2.0.0 install it with `pip install "insumer-verify[pq]"`: a plain `pip install insumer-verify` of 1.x leaves `dilithium-py` out, and the same thirteen vectors listed below then stop matching, without an error. From 2.0.0 `dilithium-py` is a required dependency, as `@noble/post-quantum` is for the npm package. Two implementations in two languages agreeing on every vector is still the issuer agreeing with itself; the invitation to disagree stands.
 
-`@noble/post-quantum` is what lets the verifier check the ML-DSA-65 signature. Without it every
-post-quantum signature is reported as `unverifiable`, and thirteen vectors stop matching their expectations: 12, 13,
+`@noble/post-quantum` is what lets the verifier check the ML-DSA-65 signature. `insumer-verify` 2.0.0 does
+not load without it. In 1.x, where it was optional, every post-quantum signature is reported as `unverifiable` without it, and thirteen vectors stop matching their expectations: 12, 13,
 17, 18 and 26 to 29, whose post-quantum signatures should verify, and 14, 21, 24, 25 and 30, whose post-quantum signatures should be
 refuted. The
 other post-quantum cases are unaffected because they already expect something other than a verified or
-refuted post-quantum signature. A run missing the library reports 17/30 rather than failing loudly, which is why
-it is a pinned dependency here rather than an optional extra.
+refuted post-quantum signature. `insumer-verify` 2.0.0 installs the library as
+a required dependency; it is pinned here as well so that its version is part of the record.
 
 Earlier verifiers disagree with the stated expectations, which is the reason the versions are
 pinned rather than a caveat on them: 1.8.0 reports the post-quantum signature on attestations but not on trust
@@ -81,8 +82,9 @@ rather than a recommendation. It moved from 1.8.7 to 1.9.2 on 2026-09-27, when t
 of vectors 11 and 19 were restated to the independent verdicts described above; before that it had
 moved from 1.8.4 to 1.8.7 on 2026-09-20, when vectors 24 to 27 were added (24 and 25 need 1.8.6,
 26 and 27 need 1.8.7). Vectors 28 to 30 were added on 2026-11-30 under the same 1.9.2 pin; 28 and 30
-need 1.8.7 for their `jwt` verdict. Vectors 01 to 10, 12 to 18 and 20 to 23 produce the same verdicts under
-every release from 1.8.4 to 1.9.2. 1.8.5 adds a 128-level bound on canonicalization depth
+need 1.8.7 for their `jwt` verdict. The pin moved to 2.0.0 on 2026-12-30 with the extra cases, whose counts
+verdict arrived in 1.11.0; the thirty verdicts are the same under it. 2.0.0 needs Node.js 20.19 or later. Vectors 01 to 10, 12 to 18 and 20 to 23 produce the same verdicts under
+every release from 1.8.4 to 1.9.2, and under 2.0.0. 1.8.5 adds a 128-level bound on canonicalization depth
 (`MAX_CANONICAL_DEPTH`); no vector here nests past 9, so none of them meets it.
 
 ## The key material these verdicts were produced against
@@ -112,7 +114,7 @@ record of what they were checked against, and `node run.mjs --offline` reproduce
 verdicts from it. In that mode the nineteen vectors that name a `jwksUrl` get the saved key set
 instead, after its digest is checked, and any `fetch` call fails the run.
 
-`SHA256SUMS` lists the thirty vectors, the saved key set, the runner, `package.json` and the
+`SHA256SUMS` lists the thirty vectors, the twenty extra cases, the saved key set, both runners, `package.json` and the
 lockfile. This README, `check-well-known.mjs` and the `envelope/` fixtures are outside it. `npm run sums` rewrites it, and
 `check-well-known.mjs` reports a covered file that is missing from it or differs.
 
@@ -123,7 +125,7 @@ lockfile. This README, `check-well-known.mjs` and the `envelope/` fixtures are o
 | `response` | The artifact as the verifier receives it. On the eleven whole responses it is the API response as of the day it was issued. On 12, 13 and 17 the signed bytes are as issued and unsigned members are missing (see the top of this file). On the fifteen edited derivations it is one of those with the single deliberate edit its row names. On 16 it is vector 01's response unchanged, since that vector varies the options rather than the bytes. |
 | `recompute` | For each result: the canonical `evaluatedCondition` byte string, the claimed `conditionHash`, whether the hash reproduces from those bytes, and the chain anchor. |
 | `options` | The verifier options this vector is evaluated under. Pinned per vector, because a verdict is a function of the input and the options together. |
-| `expected` | The five verdicts a correct verifier must produce (signature, condition hashes, freshness, expiry, post-quantum signature) and a sixth, `jwt`, when the response carries tokens beside the attestation; the post-quantum signature's status (`verified`, `refuted`, `absent`, `unverifiable`), and where relevant the `pass` and per-result `met` values. A trust-profile vector has four verdicts (the pinned `insumer-verify` 1.9.2 reports no condition-hash verdict on the trust path; 1.10.0 and later do) and an `expected.trust` block naming the summary counts and the checks that carry the not-evaluated marker. |
+| `expected` | The five verdicts a correct verifier must produce (signature, condition hashes, freshness, expiry, post-quantum signature) and a sixth, `jwt`, when the response carries tokens beside the attestation; the post-quantum signature's status (`verified`, `refuted`, `absent`, `unverifiable`), and where relevant the `pass` and per-result `met` values. A trust-profile vector has four verdicts (`insumer-verify` 1.10.0 and later also report a condition-hash verdict on the trust path) and an `expected.trust` block naming the summary counts and the checks that carry the not-evaluated marker. |
 
 ## The vectors
 
@@ -364,7 +366,7 @@ post-quantum signature, with a RECOMMENDED cutoff of 2026-09-01T00:00:00Z, and
 `insumer-verify` 2.0.0 does so by default. A vector whose verdict depends on the cutoff states it in
 its `options`: the fifteen whose post-quantum signature is absent or unverifiable and whose
 expected verdict passes it (01 to 11, 19, 20, 22 and 23) pin `pqRequiredFrom: null`, added on
-2026-12-09, which means no cutoff. The verdicts are unchanged, and the pinned 1.9.2 reads `null`
+2026-12-09, which means no cutoff. The verdicts are unchanged, and 1.9.2 reads `null`
 as no cutoff too.
 
 ## Wallets
@@ -376,6 +378,35 @@ address used throughout the InsumerAPI examples, except 29, which uses
 the vectors disclose nothing that was not already public. The trust vectors profile
 `0xAd982CB19aCCa2923Df8F687C0614a7700255a23`, a public Ethereum address; a trust profile
 carries booleans and counts, never balances.
+
+## The extra cases
+
+`cases/` holds twenty more artifacts, m01 to m20. Each is one of the thirty vectors with one edit, or with none and
+a stated time, so none of them needed a signing key. They are kept apart from the thirty, which are unchanged.
+
+They were designed by Toshikatsu ([@ogasurfproject-jpg](https://github.com/ogasurfproject-jpg), Horizon Shield), who wrote
+[a reader](https://github.com/ogasurfproject-jpg/tsunagi/tree/96c3112b937b10ad64a26c20a21d89007d57ad2c/tools/state_attestation_reader)
+from the specification and reports not having opened or run `insumer-verify`. It gave the expected verdicts on all thirty vectors.
+Toshikatsu then broke that reader in 42 places, one at a time. The thirty vectors notice nineteen of the wrong readers.
+These cases catch fifteen more; the other eight pass both sets. The case names are Toshikatsu's; the files here were rebuilt from the published definitions (MIT) with our own code.
+
+| Cases | What they exercise |
+|---|---|
+| m01, m05, m11 | the signature and the `kid` of `pqJwt`, alone and beside an attestation |
+| m02, m03, m04 | a claim that only one of `jwt` and `pqJwt` has, and `true` against `1` |
+| m06 | a `pqSig` whose `pqKid` is missing: `unverifiable`, not `absent` |
+| m07, m08, m09 | `passCount` and `failCount` recounted from the signed results; m09 is a control |
+| m10, m12 to m15 | a `jwt` bound to the attestation beside it: a genuine pair from another attestation (m10), then `exp`, `pass`, `jti` and `kid` one at a time |
+| m16, m17 | expiry at a stated time, and an `expiresAt` moved after signing; m16 is a control |
+| m18, m19 | a maximum age of 120 seconds for a live decision; m18 is a control |
+| m20 | a second encoding of the same ML-DSA-65 hints, which FIPS 204 refuses |
+
+Each file has the fields of a vector, except `note` and `recompute`, and three more: `derivedFrom`, `specification` (the section that
+decides it) and `verifierTime`, the time at which the verifier is to read the case. `insumer-verify` has no option for the time, so
+`cases/run.mjs` sets the clock it sees. `expected.valid` is the verifier's overall answer. Every case pins
+`pqRequiredFrom: null`, so an absent post-quantum signature does not fail one.
+
+The discovery copy at insumermodel.com holds the thirty vectors only.
 
 ## The envelope fixtures
 
