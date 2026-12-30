@@ -21,6 +21,8 @@ it refuses.
 ```bash
 npm ci          # installs exactly the pinned versions below, from the lockfile
 node run.mjs
+node run.mjs --offline      # the same thirty verdicts with no network request
+shasum -a 256 -c SHA256SUMS # or sha256sum -c: checks the files against the list in this directory
 node check-well-known.mjs   # optional: compares the discovery copy served at insumermodel.com
 ```
 
@@ -28,7 +30,8 @@ Use `npm ci`, not `npm install`. `npm install insumer-verify @noble/post-quantum
 exact versions in `package.json` into caret ranges, which silently undoes the pinning this
 directory depends on.
 
-`run.mjs` exits 0 only if every vector produces exactly its stated expectation.
+`run.mjs` exits 0 only if all thirty vectors are present and each produces exactly its stated expectation.
+It takes the expectations from the files as they are; `SHA256SUMS` is what shows the files are unchanged.
 
 ## What a passing run establishes, and under which versions
 
@@ -105,8 +108,13 @@ key built into `insumer-verify` rather than on this snapshot.
 
 Keys are never removed from the live JWKS (spec Section 4.2): a rotated key stays under its
 original `kid`, so the vectors keep resolving against the live endpoint. This snapshot is still the
-record of what they were checked against: serve it locally and point the `jwksUrl` of the vectors
-at it to reproduce the published verdicts without depending on the live endpoint.
+record of what they were checked against, and `node run.mjs --offline` reproduces the published
+verdicts from it. In that mode the nineteen vectors that name a `jwksUrl` get the saved key set
+instead, after its digest is checked, and any `fetch` call fails the run.
+
+`SHA256SUMS` lists the thirty vectors, the saved key set, the runner, `package.json` and the
+lockfile. This README, `check-well-known.mjs` and the `envelope/` fixtures are outside it. `npm run sums` rewrites it, and
+`check-well-known.mjs` reports a covered file that is missing from it or differs.
 
 ## What each vector contains
 

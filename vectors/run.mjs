@@ -2,25 +2,65 @@
 //
 //   npm ci        # exactly the versions pinned in package.json, from the lockfile
 //   node run.mjs
+//   node run.mjs --offline   # keys from jwks-2026-09-18.json; any fetch call fails the run
 //
 // Use npm ci rather than npm install: `npm install insumer-verify @noble/post-quantum`
 // rewrites the pinned versions in package.json into caret ranges, and the verdicts below
 // depend on the version.
 //
-// Exit 0 = every vector produced exactly the expected result. Exit 1 = at least
-// one did not. A vector that "fails" here means either the verifier is wrong or
+// Exit 0 = all thirty vectors are present and each produced exactly the expected result.
+// Exit 1 = at least one did not, or the number of vectors is not thirty. A vector that "fails" here means either the verifier is wrong or
 // the vector is; it is not a judgement about the wallet.
 //
 // An attestation vector (response.data.attestation) goes through verifyAttestation.
 // A trust-profile vector (response.data.trust) goes through verifyTrustProfile.
 import { verifyAttestation, verifyTrustProfile } from "insumer-verify";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const files = readdirSync(here).filter((f) => /^\d\d-.*\.json$/.test(f)).sort();
+const VECTOR_COUNT = 30;
 const ANCHOR_KEYS = ["blockNumber", "blockTimestamp", "slot", "ledgerIndex", "ledgerHash", "checkpointSequence", "blockHeight", "blockHash"];
+
+// --offline: a vector that names a jwksUrl gets the saved key set instead, checked against the
+// digest below first. A vector that names none keeps the verifier's built-in key, as it does
+// online. fetch is replaced so that a request fails the run rather than going out unnoticed.
+const JWKS_FILE = "jwks-2026-09-18.json";
+const JWKS_SHA256 = "506d8ee2b056c65d4267237209b1802e3376bd5e3b08e988158bdacb9fc7a244";
+const args = process.argv.slice(2);
+const unknown = args.filter((a) => a !== "--offline");
+if (unknown.length) {
+  console.error(`unknown argument: ${unknown.join(" ")}`);
+  process.exit(2);
+}
+const offline = args.includes("--offline");
+let savedJwks;
+let requests = 0;
+if (offline) {
+  const bytes = readFileSync(join(here, JWKS_FILE));
+  const got = createHash("sha256").update(bytes).digest("hex");
+  if (got !== JWKS_SHA256) {
+    console.error(`${JWKS_FILE}: expected sha256 ${JWKS_SHA256}, got ${got}`);
+    process.exit(2);
+  }
+  savedJwks = JSON.parse(bytes.toString("utf8"));
+  globalThis.fetch = async (url) => {
+    requests++;
+    throw new Error(`network request in offline mode: ${url}`);
+  };
+}
+
+function optionsFor(v) {
+  const options = { ...(v.options ?? {}) };
+  if (offline && options.jwksUrl) {
+    delete options.jwksUrl;
+    options.jwks = savedJwks;
+  }
+  return options;
+}
 
 let failed = 0;
 for (const f of files) {
@@ -29,12 +69,14 @@ for (const f of files) {
   let result;
   try {
     result = isTrust
-      ? await verifyTrustProfile(v.response, v.options ?? {})
-      : await verifyAttestation(v.response, v.options ?? {});
+      ? await verifyTrustProfile(v.response, optionsFor(v))
+      : await verifyAttestation(v.response, optionsFor(v));
   } catch (e) {
     result = { checks: null, threw: e.message };
   }
   const problems = [];
+  if (`${v.vector}.json` !== f) problems.push(`file name and vector name differ: ${f}, ${v.vector}`);
+  if (Number(f.slice(0, 2)) !== files.indexOf(f) + 1) problems.push(`expected vector ${files.indexOf(f) + 1} here`);
   if (!result.checks) {
     problems.push(`threw before producing checks: ${result.threw}`);
   } else {
@@ -95,4 +137,6 @@ for (const f of files) {
 }
 console.log("");
 console.log(`${files.length - failed}/${files.length} vectors matched their expectation.`);
-process.exit(failed ? 1 : 0);
+if (offline) console.log(`Offline: keys from ${JWKS_FILE}, ${requests} network requests attempted.`);
+if (files.length !== VECTOR_COUNT) console.log(`Expected ${VECTOR_COUNT} vectors in this directory, found ${files.length}.`);
+process.exit(failed || requests || files.length !== VECTOR_COUNT ? 1 : 0);

@@ -1,0 +1,2 @@
+# The vectors are checked by digest, so they are checked out byte for byte on every platform.
+vectors/** -text

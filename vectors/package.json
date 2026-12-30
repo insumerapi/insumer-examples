@@ -6,6 +6,8 @@
   "license": "MIT",
   "scripts": {
     "test": "node run.mjs",
+    "test:offline": "node run.mjs --offline",
+    "sums": "shasum -a 256 [0-9][0-9]-*.json jwks-*.json package-lock.json package.json run.mjs > SHA256SUMS",
     "check-well-known": "node check-well-known.mjs"
   },
   "dependencies": {
